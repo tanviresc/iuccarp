@@ -1,0 +1,11 @@
+node_modules
+.env
+.env.*
+!.env.example
+uploads
+docs
+PROJECT_SPEC.md
+apps/*/dist
+packages/*/dist
+**/*.test.ts
+apps/api/src/test-helpers.ts

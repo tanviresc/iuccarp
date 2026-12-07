@@ -1,0 +1,154 @@
+{
+  "welcome": "Welcome back, {{name}}",
+  "verifiedBadge": "Verified Account",
+  "universityIdLabel": "University ID",
+  "roleSubtitles": {
+    "student": "Explore past capstone projects, build your career portfolio, connect with alumni mentors, and apply for research openings.",
+    "faculty": "Publish capstone topics, advise student ideas, and review proposals and milestones for your supervised teams.",
+    "researcher": "Manage capstone supervision alongside Principal Investigator (PI) research openings, continuations, and publications.",
+    "alumni": "Share your career journey, control field-level profile privacy, mentor EWU students, and host 1-on-1 Annual Meetup slots.",
+    "employer": "Publish Career Office-verified job and internship postings, review applicants, and schedule interviews.",
+    "admin": "Review pending Faculty, Employer, and Alumni verifications, approve postings, and monitor audit records.",
+    "maintenance": "Monitor server error logs, inspect immutable audit trails, and manage platform configuration."
+  },
+  "quickActions": {
+    "editProfile": "Edit Profile & Settings",
+    "openQueue": "Open Approval Queue",
+    "openAuditLogs": "View Audit Logs",
+    "openMaintenance": "Maintenance Console",
+    "publicOverview": "View Public Landing Page"
+  },
+  "snapshotTitle": "My Account Snapshot",
+  "snapshotDesc": "Live identity and contact settings from your verified profile.",
+  "departmentLabel": "Department",
+  "organizationLabel": "Organization",
+  "designationLabel": "Designation",
+  "personalEmailLabel": "Personal Email",
+  "notAddedYet": "Not added yet",
+  "studentPersonalEmailTip": "Add a personal email in your profile so you keep access after graduation.",
+  "languageLabel": "Language",
+  "activityTitle": "Recent Activity & Queue",
+  "activityDesc": "Live notifications and pending administrative items.",
+  "pendingQueueCount": "{{count}} pending verification request(s) awaiting review",
+  "errorLogCount": "{{count}} logged system error(s)",
+  "unreadNotifications": "{{count}} unread notification(s)",
+  "noRecentNotifications": "No notifications yet — events such as approvals and decisions will appear here.",
+  "modulesTitle": "Your Portal Modules",
+  "modulesSubtitle": "Only tools permitted for your verified role are shown here and in the sidebar.",
+  "statusReady": "Ready",
+  "statusPhase": "Phase {{phase}}",
+  "moduleDescriptions": {
+    "capstoneArchive": "Search past capstone reports, tools, limitations, and future work.",
+    "capstoneTopics": "Browse or publish faculty capstone topics and remaining supervision slots.",
+    "ideaBoard": "Post rough project ideas, run originality checks, and receive faculty advice.",
+    "proposals": "Submit formal capstone proposals, auto-save drafts, and upload milestones.",
+    "supervision": "Review team proposals, give feedback, and track shared project milestones.",
+    "portfolio": "Build your CV, projects, skills, and control portfolio visibility.",
+    "jobs": "Search Career Office-verified job and internship openings.",
+    "applications": "Track application stages from Applied to Interview and Offer.",
+    "managePostings": "Create job/internship listings and review your applicants.",
+    "alumniDirectory": "Search verified EWU alumni by company, industry, role, or batch.",
+    "alumniProfile": "Manage your career details and per-field privacy toggles.",
+    "mentorship": "Send or respond to structured mentorship and referral requests.",
+    "meetup": "Annual Student-Alumni Meetup registration, showcases, and 1-on-1 slot booking.",
+    "facultyExpertise": "Discover faculty research profiles by AI, SE, Networking, and Data Science.",
+    "researchOpenings": "Apply for Research Assistant openings or request research continuation.",
+    "researchPi": "Post RA openings, claim student topic pitches, and manage research records.",
+    "approvalQueue": "Approve or reject Faculty, Employer, and Alumni verification requests.",
+    "auditLogs": "Inspect the immutable 3-year audit trail of approvals and security events.",
+    "maintenanceConsole": "Review server error logs and update system configuration thresholds.",
+    "profile": "Update contact info, encrypted mobile, language preference, and password."
+  },
+  "guideTitle": "Getting Started in Your Role",
+  "heroImageAlt": "East West University IUCCARP Portal Overview",
+  "heroImageCaption": "Unified Capstone, Career, Alumni & Research Workspace",
+  "portalHighlightsTitle": "Portal Highlights — Sample Previews",
+  "portalHighlightsSubtitle": "Preview snapshots across all four EWU portal areas (sample showcase data).",
+  "previewBadge": "Sample Preview",
+  "areaPreviews": [
+    {
+      "key": "capstone",
+      "title": "Capstone Archive & Proposals",
+      "summary": "15+ archived projects with Limitations & Future Work, faculty topics, and 30-second auto-saved proposals.",
+      "items": [
+        "AI Traffic Flow Predictor (CSE '25) — Python, TensorFlow",
+        "Faculty Topic: Smart Campus IoT Monitor · 2 slots left",
+        "Milestone Uploads: PDF / ZIP up to 25 MB"
+      ]
+    },
+    {
+      "key": "career",
+      "title": "Career & Verified Internships",
+      "summary": "Digital portfolio & CV builder with granular visibility controls and Career Office-approved postings.",
+      "items": [
+        "Junior Full-Stack Engineer · DemoTech (Remote / Paid)",
+        "Data Analyst Intern · FinCorp Dhaka (3 Months)",
+        "Portfolio Visibility: Private / Portal Users / Employers"
+      ]
+    },
+    {
+      "key": "alumni",
+      "title": "Alumni Network & Annual Meetup",
+      "summary": "Verified alumni directory with per-field privacy toggles, mentorship requests, and 1-on-1 Meetup slots.",
+      "items": [
+        "Nadia Rahman (CSE '19) — Software Engineer · Accepting Mentorship",
+        "Annual Meetup 2026 · 1-on-1 Alumni Showcase Slots",
+        "Row-locked booking prevents double-booking"
+      ]
+    },
+    {
+      "key": "research",
+      "title": "Research & RA Openings",
+      "summary": "Browse faculty expertise by domain, apply to RA openings, or request continuation of completed research.",
+      "items": [
+        "Artificial Intelligence Lab — 2 Open RA Positions",
+        "Software Engineering & Testing — Faculty Expertise",
+        "Duplicate-checked Publications & Funding Calls"
+      ]
+    }
+  ],
+  "highlightsTitle": "Portal Standards & Safeguards",
+  "highlights": [
+    "All deadlines (proposals, applications, research bids) follow authoritative server time.",
+    "Personal phone numbers are AES-256-GCM encrypted at rest and never exposed without consent.",
+    "Sessions expire after 30 minutes of inactivity with a 2-minute renewal warning.",
+    "Full English and Unicode Bangla support across pages and notifications."
+  ],
+  "roleGuides": {
+    "student": [
+      "Add a personal email in Profile & Settings so you retain access after graduation.",
+      "Switch between English and Bangla anytime from the top bar.",
+      "Your Capstone, Portfolio, Alumni, and Research modules unlock in Phases 2–5."
+    ],
+    "faculty": [
+      "Verify your designation and department in Profile & Settings.",
+      "PI Research Tools appear automatically when Researcher (PI) status is enabled.",
+      "Capstone topic publishing and proposal review arrive in Phase 2."
+    ],
+    "researcher": [
+      "Your account includes Principal Investigator (PI) research privileges.",
+      "Capstone supervision arrives in Phase 2; RA openings and research tools in Phase 5.",
+      "Keep your contact details and preferred language current in Profile & Settings."
+    ],
+    "alumni": [
+      "Your verified alumni identity is active in the portal.",
+      "Privacy toggles, mentorship inbox, and Meetup slot setup arrive in Phase 4.",
+      "Update your current position, organization, and LinkedIn in Profile & Settings."
+    ],
+    "employer": [
+      "Your employer account is verified and ready.",
+      "Check Profile & Settings to manage your recruitment email and direct-outreach preference.",
+      "Job posting and applicant management arrive in Phase 3."
+    ],
+    "admin": [
+      "Open the Approval Queue to review pending Faculty, Employer, and Alumni requests.",
+      "Every approval or rejection writes an immutable entry to Audit Logs and notifies the user.",
+      "Posting approvals, Capstone archiving, and dashboards arrive in Phases 2–6."
+    ],
+    "maintenance": [
+      "Use the Maintenance Console to tune lockout, session timeout, and upload thresholds.",
+      "Monitor Error Logs and Audit Logs (3-year immutable retention).",
+      "Every configuration change is automatically recorded in the Audit Log."
+    ]
+  }
+}

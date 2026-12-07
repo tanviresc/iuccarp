@@ -1,0 +1,25 @@
+{
+  "name": "iuccarp",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "npm --workspace=@iuccarp/api run dev",
+    "dev:web": "npm --workspace=@iuccarp/web run dev",
+    "build": "npm --workspace=@iuccarp/shared run build && npm --workspace=@iuccarp/api run build && npm --workspace=@iuccarp/web run build",
+    "typecheck": "npm --workspace=@iuccarp/shared run typecheck && npm --workspace=@iuccarp/api run typecheck && npm --workspace=@iuccarp/web run typecheck",
+    "lint": "npm --workspace=@iuccarp/shared run typecheck && npm --workspace=@iuccarp/api run lint && npm --workspace=@iuccarp/web run lint",
+    "test": "npm --workspace=@iuccarp/api run test",
+    "db:migrate": "tsx db/migrate.ts",
+    "db:seed": "tsx db/seed.ts"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

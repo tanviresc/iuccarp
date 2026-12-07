@@ -1,0 +1,31 @@
+{
+  "brand": "IUCCARP",
+  "university": "East West University",
+  "loading": "Loading...",
+  "save": "Save",
+  "cancel": "Cancel",
+  "logout": "Log out",
+  "login": "Log in",
+  "signUp": "Sign up",
+  "goToPortal": "Portal Home",
+  "profile": "My Profile",
+  "themeLight": "Light theme",
+  "themeDark": "Dark theme",
+  "languageEn": "EN",
+  "languageBn": "বাং",
+  "notifications": "Notifications",
+  "noNotifications": "No notifications yet.",
+  "markRead": "Mark read",
+  "searchPlaceholder": "Search capstone archive, jobs, alumni...",
+  "phaseBadge": "Phase 1 Accounts & Verification",
+  "comingInPhase": "Full workflow arrives in the upcoming build phase.",
+  "roles": {
+    "student": "Student",
+    "faculty": "Faculty",
+    "researcher": "Faculty / Researcher (PI)",
+    "alumni": "Alumni",
+    "employer": "Employer",
+    "admin": "Career Office Admin",
+    "maintenance": "Maintenance Team"
+  }
+}

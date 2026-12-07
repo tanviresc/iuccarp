@@ -1,0 +1,40 @@
+{
+  "heroBadge": "East West University · CSE-347 Portal",
+  "heroTitle": "One Unified Hub for Capstone, Career, Alumni & Research.",
+  "heroSubtitle": "Connect EWU students, faculty supervisors, verified alumni, employers, and the Career Office in one secure, bilingual platform.",
+  "ctaLogin": "Login to Portal",
+  "ctaSignUp": "Create Account",
+  "previewTitle": "Live Role Workspace Preview",
+  "previewCaption": "Role-filtered sidebar, real-time status tracking, and bilingual notifications.",
+  "modulesTitle": "Core Platform Areas",
+  "modulesSubtitle": "Built for every stage from capstone ideation to career placement and research collaboration.",
+  "modules": [
+    { "key": "capstoneArchive", "title": "Capstone Archive", "desc": "Search past projects by domain, tools, supervisor, limitations & future work." },
+    { "key": "ideaBoard", "title": "Idea Board", "desc": "Pitch rough ideas, run originality checks, and receive faculty feedback." },
+    { "key": "jobs", "title": "Jobs & Internships", "desc": "Apply to Career Office-verified openings using your digital portfolio." },
+    { "key": "alumniDirectory", "title": "Alumni Directory", "desc": "Discover verified graduates with field-level privacy and mentorship requests." },
+    { "key": "meetup", "title": "Annual Meetup", "desc": "Explore alumni showcases and book 1-on-1 networking slots safely." },
+    { "key": "facultyExpertise", "title": "Faculty Expertise", "desc": "Browse faculty research domains, active labs, and completed work." },
+    { "key": "researchOpenings", "title": "Research Openings", "desc": "Apply for RA roles or request continuation of completed projects." }
+  ],
+  "storiesTitle": "Where Are They Now",
+  "storiesSubtitle": "Verified EWU alumni mentoring the next cohort of graduates.",
+  "stories": [
+    { "name": "Nadia Rahman", "batch": "CSE '19", "role": "Software Engineer · Dhaka", "quote": "Capstone originality records helped our team avoid repeating solved pitfalls." },
+    { "name": "Tariqul Islam", "batch": "CSE '20", "role": "ML Researcher · Global", "quote": "Connecting with faculty PIs early turned my senior thesis into a published paper." },
+    { "name": "Farhana Akter", "batch": "EEE '18", "role": "Systems Lead · FinTech", "quote": "The Annual Meetup 1-on-1 slots make mentoring students effortless." }
+  ],
+  "verificationTitle": "How Account Verification Works",
+  "verificationSteps": [
+    { "step": "01", "title": "Role-Based Email Check", "desc": "Students use YYYY-S-DD-NNN@std.ewubd.edu; faculty use exact @ewubd.edu." },
+    { "step": "02", "title": "Mailbox Confirmation", "desc": "Every account confirms mailbox ownership before activation." },
+    { "step": "03", "title": "Admin Approval Queue", "desc": "Faculty, employers, and past-graduate alumni are verified by the Career Office." }
+  ],
+  "faqTitle": "Frequently Asked Questions",
+  "faqs": [
+    { "q": "Who can access private student portfolios?", "a": "Students control visibility: private, all verified portal users, or verified employers only—plus the employer applied to." },
+    { "q": "How does alumni privacy work?", "a": "By default only the organization is public. Personal phone and email remain hidden unless explicitly toggled public." },
+    { "q": "Can I switch between English and Bangla?", "a": "Yes. Both interface text and notifications support English and Unicode Bangla." }
+  ],
+  "footerNote": "Integrated University Capstone, Career, Alumni & Research Portal — East West University (CSE-347)."
+}

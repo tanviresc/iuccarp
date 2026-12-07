@@ -1,0 +1,14 @@
+node_modules/
+dist/
+build/
+coverage/
+.env
+.env.local
+.env.*.local
+uploads/
+references/
+.vite/
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+.vercel/
