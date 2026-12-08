@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm install && npm --workspace=@iuccarp/shared run build && npm --workspace=@iuccarp/api run build",
+  "installCommand": "npm install --include=dev && npm --workspace=@iuccarp/shared run build && npm --workspace=@iuccarp/api run build",
   "buildCommand": "npm --workspace=@iuccarp/web run build",
   "outputDirectory": "apps/web/dist",
   "functions": {
