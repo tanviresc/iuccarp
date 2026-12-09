@@ -31,7 +31,7 @@ export function PageHero({
     <div className="mb-8 space-y-5">
       <AmbientHeroCanvas
         className={cn(
-          'rounded-3xl border border-[#FACC15]/25 px-6 py-10 sm:px-10 sm:py-12',
+          'rounded-3xl border border-white/15 px-6 py-10 sm:px-10 sm:py-12',
           className
         )}
       >
@@ -57,7 +57,7 @@ export function PageHero({
         <div className="grid grid-cols-2 gap-4 px-1 sm:grid-cols-4">
           {stats.map((st) => {
             const inner = (
-              <div className="rounded-2xl border border-border bg-card px-5 py-4 transition-colors hover:border-[#FACC15]/60">
+              <div className="rounded-2xl border border-border bg-card px-5 py-4 transition-colors hover:border-foreground/30">
                 <div className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                   {st.value}
                 </div>

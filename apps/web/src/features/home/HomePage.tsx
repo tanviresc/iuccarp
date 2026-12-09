@@ -244,12 +244,12 @@ export function HomePage() {
           </div>
         </AmbientHeroCanvas>
 
-        {/* Continuous Left-Moving Infinite Campus Marquee Loop (Glassmorphic Pills) */}
+        {/* Continuous Left-Moving Infinite Campus Marquee Loop (Uniform Yellow-Border Pills) */}
         <section
           aria-label="Featured university modules"
-          className="light-band-butter border-b border-border py-4"
+          className="light-band-butter border-b border-border py-2"
         >
-          <div className="marquee-viewport w-full">
+          <div className="marquee-viewport w-full py-2">
             <div className="marquee-track">
               {[0, 1].map((dupIdx) => (
                 <div key={dupIdx} aria-hidden={dupIdx === 1} className="flex shrink-0 items-center gap-3 pr-3">
@@ -257,7 +257,7 @@ export function HomePage() {
                     <Link
                       key={`${dupIdx}-${tag.label}`}
                       to={tag.to}
-                      className="glass-surface inline-flex shrink-0 items-center gap-2 rounded-full border border-[#FACC15]/40 px-4 py-2 text-xs font-semibold text-foreground transition-all hover:border-[#FACC15] hover:scale-[1.03]"
+                      className="inline-flex shrink-0 items-center gap-2 rounded-full border-[1.5px] border-[#FACC15] bg-white/80 px-4 py-2 text-xs font-semibold text-foreground backdrop-blur-md transition-transform hover:scale-[1.03] dark:bg-[#181B25]/80"
                     >
                       <span className="h-2 w-2 rounded-full bg-[#FACC15]" />
                       <span>{tag.label}</span>
@@ -287,7 +287,7 @@ export function HomePage() {
                 <HoverLiftCard className="h-full">
                   <Link
                     to={`/areas/${area.slug}`}
-                    className="glass-surface group block h-full overflow-hidden rounded-2xl border border-[#FACC15]/35 transition-colors hover:border-[#FACC15]"
+                    className="glass-surface group block h-full overflow-hidden rounded-2xl border border-border transition-colors hover:border-foreground/30"
                   >
                     <div className="relative h-56 overflow-hidden border-b bg-[#000055]">
                       <AreaCoverImage
@@ -430,7 +430,7 @@ export function HomePage() {
                 >
                   <Link
                     to={`/areas/${activeShowcase.slug}`}
-                    className="group relative block h-80 overflow-hidden rounded-2xl border bg-[#000055] transition-colors hover:border-[#FACC15] sm:h-[26rem]"
+                    className="group relative block h-80 overflow-hidden rounded-2xl border border-white/15 bg-[#000055] transition-colors hover:border-white/35 sm:h-[26rem]"
                   >
                     <AreaCoverImage
                       area={activeShowcase.slug}
@@ -481,7 +481,7 @@ export function HomePage() {
                   <HoverLiftCard className="h-full">
                     <Link
                       to={aud.to}
-                      className="group flex h-full flex-col justify-between rounded-2xl border bg-card p-6 transition-colors hover:border-[#FACC15]/70"
+                      className="glass-surface group flex h-full flex-col justify-between rounded-2xl border border-border p-6 transition-colors hover:border-foreground/30"
                     >
                       <div className="space-y-3">
                         <h3 className="font-display text-lg font-bold tracking-tight">
@@ -508,7 +508,7 @@ export function HomePage() {
         {/* Vibrant Gradient CTA Banner */}
         <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
           <RevealSection>
-            <div className="gradient-banner flex flex-col justify-between gap-6 rounded-3xl border border-[#FACC15]/30 p-8 text-white sm:p-12 lg:flex-row lg:items-center">
+            <div className="gradient-banner flex flex-col justify-between gap-6 rounded-3xl border border-white/15 p-8 text-white sm:p-12 lg:flex-row lg:items-center">
               <div className="max-w-xl space-y-2">
                 <p className="text-xs font-bold uppercase tracking-widest text-[#FACC15]">
                   Ready to join EWU IUCCARP?

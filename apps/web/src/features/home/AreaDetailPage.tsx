@@ -100,7 +100,7 @@ export function AreaDetailPage() {
               >
                 <Link
                   to={data?.user ? activeWorkflow.actionTo : '/login'}
-                  className="group relative block h-72 overflow-hidden rounded-2xl border border-[#FACC15]/35 bg-[#000055] transition-colors hover:border-[#FACC15] lg:h-80"
+                  className="group relative block h-72 overflow-hidden rounded-2xl border border-white/15 bg-[#000055] transition-colors hover:border-white/35 lg:h-80"
                 >
                   <AreaCoverImage
                     area={area.slug}
@@ -158,7 +158,7 @@ export function AreaDetailPage() {
                 >
                   <Link
                     to={data?.user ? activeWorkflow.actionTo : '/login'}
-                    className="group relative block h-72 overflow-hidden rounded-2xl border bg-[#000055] transition-colors hover:border-[#FACC15] lg:h-96"
+                    className="group relative block h-72 overflow-hidden rounded-2xl border border-white/15 bg-[#000055] transition-colors hover:border-white/35 lg:h-96"
                   >
                     <AreaCoverImage
                       area={area.slug}
@@ -253,7 +253,7 @@ export function AreaDetailPage() {
                   <HoverLiftCard className="h-full">
                     <Link
                       to={`/signup?role=${rc.signupRole}`}
-                      className="group flex h-full flex-col justify-between rounded-2xl border bg-card p-6 transition-colors hover:border-[#FACC15]/70"
+                      className="group flex h-full flex-col justify-between rounded-2xl border border-border bg-card p-6 transition-colors hover:border-foreground/30"
                     >
                       <div className="space-y-2.5">
                         <div className="flex items-center gap-2 text-sm font-bold">
@@ -285,7 +285,7 @@ export function AreaDetailPage() {
               <HoverLiftCard key={other.slug}>
                 <Link
                   to={`/areas/${other.slug}`}
-                  className="group block overflow-hidden rounded-2xl border bg-card transition-colors hover:border-[#FACC15]/70"
+                  className="group block overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-foreground/30"
                 >
                   <div className="relative h-32 overflow-hidden border-b bg-[#000055]">
                     <AreaCoverImage
