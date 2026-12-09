@@ -60,7 +60,7 @@ export function TopBar({ user }: { user: AuthUserDto }) {
   const [openGroup, setOpenGroup] = useState<MenuGroupName | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const { isVisible, handleMouseEnter, handleMouseLeave } = useAutoHideNavbar(
+  const { isVisible, isScrolled, handleMouseEnter, handleMouseLeave } = useAutoHideNavbar(
     Boolean(openGroup || mobileOpen)
   );
 
@@ -154,35 +154,68 @@ export function TopBar({ user }: { user: AuthUserDto }) {
         <div
           aria-hidden="true"
           onMouseEnter={handleMouseEnter}
-          className="fixed inset-x-0 top-0 z-[60] h-5"
+          className="fixed inset-x-0 top-0 z-[60] h-6"
         />
       )}
 
       <motion.div
         initial={false}
-        animate={{ y: isVisible ? 0 : '-105%' }}
-        transition={{ duration: 0.24, ease: [0.4, 0, 0.2, 1] }}
+        animate={{
+          y: isVisible ? 0 : -110,
+          opacity: isVisible ? 1 : 0,
+        }}
+        transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={() => {
           handleMouseLeave();
           scheduleGroupClose();
         }}
-        className="fixed inset-x-0 top-0 z-50"
+        className={cn(
+          'fixed inset-x-0 z-50 flex justify-center transition-[top,padding] duration-300 ease-in-out',
+          isScrolled ? 'top-4 px-4 sm:top-6 sm:px-6' : 'top-0 px-0'
+        )}
       >
         <header
           ref={navRef}
-          className="relative border-b border-black/15 bg-[#FACC15] text-[#14151C] shadow-sm"
+          className={cn(
+            'relative w-full bg-[#FACC15] text-[#14151C] transition-all duration-300 ease-in-out',
+            isScrolled
+              ? 'max-w-[1060px] rounded-2xl border border-black/15 px-3 py-1.5 shadow-2xl'
+              : 'max-w-full border-b border-black/15 px-4 sm:px-6'
+          )}
         >
-          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div
+            className={cn(
+              'mx-auto flex items-center justify-between gap-3 transition-all duration-300',
+              isScrolled ? 'h-12 max-w-[1060px]' : 'h-16 max-w-[1240px]'
+            )}
+          >
             {/* Brand + Role-Scoped Horizontal Dropdown Nav */}
             <div className="flex items-center gap-2 lg:gap-4">
-              <Link to={user.status === 'active' ? '/app' : '/app/pending'} className="flex items-center gap-2.5 shrink-0">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#000055] text-[#FACC15] shadow-sm">
+              <Link
+                to={user.status === 'active' ? '/app' : '/app/pending'}
+                className="flex items-center gap-2.5 shrink-0"
+              >
+                <motion.span
+                  layout
+                  transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+                  className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#000055] text-[#FACC15] shadow-sm"
+                >
                   <GraduationCap className="h-5 w-5" />
-                </span>
-                <span className="font-display text-base font-bold tracking-tight text-[#000055] sm:text-lg">
-                  EWU IUCCARP
-                </span>
+                </motion.span>
+                <AnimatePresence initial={false}>
+                  {!isScrolled && (
+                    <motion.span
+                      initial={{ opacity: 0, width: 0 }}
+                      animate={{ opacity: 1, width: 'auto' }}
+                      exit={{ opacity: 0, width: 0 }}
+                      transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
+                      className="overflow-hidden whitespace-nowrap font-display text-base font-bold tracking-tight text-[#000055] sm:text-lg"
+                    >
+                      EWU IUCCARP
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </Link>
 
               {user.status === 'active' && (
@@ -192,7 +225,7 @@ export function TopBar({ user }: { user: AuthUserDto }) {
                     end
                     className={({ isActive }) =>
                       cn(
-                        'rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
+                        'whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]',
                         isActive
                           ? 'bg-[#000055] text-white'
                           : 'text-[#14151C]/90 hover:bg-black/10 hover:text-[#000055]'
@@ -208,7 +241,7 @@ export function TopBar({ user }: { user: AuthUserDto }) {
                     return (
                       <div
                         key={group}
-                        className="relative"
+                        className="navbar-perspective relative"
                         onMouseEnter={() => {
                           clearCloseTimer();
                           setOpenGroup(group);
@@ -219,12 +252,13 @@ export function TopBar({ user }: { user: AuthUserDto }) {
                           type="button"
                           aria-expanded={isOpen}
                           aria-haspopup="true"
+                          data-state={isOpen ? 'open' : 'closed'}
                           onClick={() => {
                             clearCloseTimer();
                             setOpenGroup((cur) => (cur === group ? null : group));
                           }}
                           className={cn(
-                            'inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
+                            'inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]',
                             isOpen || groupActive
                               ? 'bg-black/15 text-[#000055]'
                               : 'text-[#14151C]/90 hover:bg-black/10 hover:text-[#000055]'
@@ -242,10 +276,11 @@ export function TopBar({ user }: { user: AuthUserDto }) {
                         <AnimatePresence>
                           {isOpen && (
                             <motion.div
-                              initial={{ opacity: 0, y: -6, scale: 0.98 }}
-                              animate={{ opacity: 1, y: 0, scale: 1 }}
-                              exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                              transition={{ duration: 0.16, ease: [0.4, 0, 0.2, 1] }}
+                              style={{ transformOrigin: 'top center' }}
+                              initial={{ opacity: 0, rotateX: -30, scale: 0.9 }}
+                              animate={{ opacity: 1, rotateX: 0, scale: 1 }}
+                              exit={{ opacity: 0, rotateX: -10, scale: 0.95 }}
+                              transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
                               className="absolute left-0 top-full z-[70] mt-2 w-60 rounded-2xl border border-border bg-card p-2 text-card-foreground shadow-2xl"
                             >
                               {items.map((item) => {
@@ -282,7 +317,13 @@ export function TopBar({ user }: { user: AuthUserDto }) {
             {/* Right Search + Controls */}
             <div className="flex items-center gap-2">
               {user.status === 'active' && (
-                <form onSubmit={handleGlobalSearch} className="relative hidden md:block md:w-44 xl:w-56">
+                <form
+                  onSubmit={handleGlobalSearch}
+                  className={cn(
+                    'relative hidden md:block transition-all duration-300',
+                    isScrolled ? 'w-36 xl:w-44' : 'w-44 xl:w-56'
+                  )}
+                >
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
                   <Input
                     type="search"
@@ -290,7 +331,7 @@ export function TopBar({ user }: { user: AuthUserDto }) {
                     onChange={(e) => setSearchText(e.target.value)}
                     aria-label="Search portal feed, projects, jobs, mentors"
                     placeholder="Search feed..."
-                    className="h-9 rounded-full border-black/15 bg-white pl-8 pr-3 text-xs text-[#14151C] placeholder:text-slate-500"
+                    className="h-9 rounded-xl border-black/15 bg-white pl-8 pr-3 text-xs text-[#14151C] placeholder:text-slate-500"
                   />
                 </form>
               )}
@@ -301,7 +342,7 @@ export function TopBar({ user }: { user: AuthUserDto }) {
                 size="icon"
                 onClick={toggleTheme}
                 aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                className="rounded-full text-[#14151C] hover:bg-black/10 hover:text-[#000055]"
+                className="rounded-lg text-[#14151C] hover:bg-black/10 hover:text-[#000055]"
               >
                 {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </Button>
@@ -312,7 +353,7 @@ export function TopBar({ user }: { user: AuthUserDto }) {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="relative rounded-full text-[#14151C] hover:bg-black/10 hover:text-[#000055]"
+                    className="relative rounded-lg text-[#14151C] hover:bg-black/10 hover:text-[#000055]"
                     aria-label="Notifications"
                   >
                     <Bell className="h-4 w-4" />
@@ -352,10 +393,10 @@ export function TopBar({ user }: { user: AuthUserDto }) {
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="gap-1.5 rounded-full border-[#14151C]/25 bg-white/90 px-3 font-semibold text-[#14151C] hover:bg-white hover:text-[#000055]"
+                    className="gap-1.5 rounded-xl border-[#14151C]/25 bg-white/90 px-3 font-semibold text-[#14151C] hover:bg-white hover:text-[#000055]"
                   >
                     <User className="h-4 w-4" />
-                    <span className="hidden max-w-[120px] truncate sm:inline">{user.fullName}</span>
+                    <span className="hidden max-w-[110px] truncate sm:inline">{user.fullName}</span>
                     <ChevronDown className="h-3.5 w-3.5 opacity-70" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -386,7 +427,7 @@ export function TopBar({ user }: { user: AuthUserDto }) {
                   type="button"
                   onClick={() => setMobileOpen((v) => !v)}
                   aria-label={mobileOpen ? 'Close portal menu' : 'Open portal menu'}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#14151C] hover:bg-black/10 lg:hidden"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#14151C] hover:bg-black/10 lg:hidden"
                 >
                   {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
                 </button>
@@ -394,14 +435,14 @@ export function TopBar({ user }: { user: AuthUserDto }) {
             </div>
           </div>
 
-          {/* Mobile Drawer (Replaces mobile sidebar cleanly) */}
+          {/* Mobile Drawer */}
           <AnimatePresence>
             {mobileOpen && user.status === 'active' && (
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
+                transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
                 className="max-h-[75vh] overflow-y-auto border-t border-black/15 bg-[#FEF08A] text-[#14151C] lg:hidden"
               >
                 <div className="space-y-4 px-4 py-4">
@@ -412,7 +453,7 @@ export function TopBar({ user }: { user: AuthUserDto }) {
                       value={searchText}
                       onChange={(e) => setSearchText(e.target.value)}
                       placeholder="Search feed, projects, jobs..."
-                      className="h-10 rounded-full border-black/15 bg-white pl-9 pr-4 text-sm text-[#14151C]"
+                      className="h-10 rounded-xl border-black/15 bg-white pl-9 pr-4 text-sm text-[#14151C]"
                     />
                   </form>
 

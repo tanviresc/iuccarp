@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 export function useAutoHideNavbar(forceVisible = false) {
+  const [isScrolled, setIsScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [hovered, setHovered] = useState(false);
   const lastYRef = useRef(0);
@@ -14,15 +15,18 @@ export function useAutoHideNavbar(forceVisible = false) {
   };
 
   useEffect(() => {
-    lastYRef.current = window.scrollY;
+    const initY = window.scrollY;
+    lastYRef.current = initY;
+    setIsScrolled(initY > 40);
+
     const onScroll = () => {
       const y = window.scrollY;
+      setIsScrolled(y > 40);
+
       if (y <= 36) {
         setHidden(false);
-      } else if (y > lastYRef.current + 4) {
+      } else if (Math.abs(y - lastYRef.current) > 4) {
         setHidden(true);
-      } else if (y < lastYRef.current - 12 && y <= 36) {
-        setHidden(false);
       }
       lastYRef.current = y;
     };
@@ -43,13 +47,14 @@ export function useAutoHideNavbar(forceVisible = false) {
     clearLeaveTimer();
     leaveTimerRef.current = window.setTimeout(() => {
       setHovered(false);
-    }, 220);
+    }, 240);
   }, []);
 
   const isVisible = forceVisible || hovered || !hidden;
 
   return {
     isVisible,
+    isScrolled,
     handleMouseEnter,
     handleMouseLeave,
   };
