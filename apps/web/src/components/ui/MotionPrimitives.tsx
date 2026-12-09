@@ -57,7 +57,7 @@ export function AmbientHeroCanvas({
         className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-[#000055]/20 to-[#101219]/85"
       />
 
-      <div className="relative z-10">{children}</div>
+      <div className="relative z-10 h-full">{children}</div>
     </div>
   );
 }

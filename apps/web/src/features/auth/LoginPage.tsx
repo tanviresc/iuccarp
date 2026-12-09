@@ -64,15 +64,15 @@ export function LoginPage() {
       headline="Welcome back to your EWU campus workspace."
       subcopy="Pick up right where you left off—check capstone updates, answer recruiter screening prompts, or connect with alumni mentors."
     >
-      <div className="space-y-6">
-        <div className="space-y-2">
+      <div className="space-y-4">
+        <div className="space-y-1.5">
           <h1 className="text-3xl font-extrabold tracking-tight">Sign in</h1>
           <p className="text-sm text-muted-foreground">
             Access your role-tailored IUCCARP feed with your verified university or partner email.
           </p>
         </div>
 
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3.5" noValidate>
           {serverError && (
             <div
               role="alert"
@@ -89,7 +89,7 @@ export function LoginPage() {
               type="email"
               autoComplete="email"
               placeholder="2024-3-60-001@std.ewubd.edu"
-              className="h-11 rounded-xl"
+              className="h-10 rounded-xl"
               {...form.register('email')}
             />
             {form.formState.errors.email && (
@@ -112,7 +112,7 @@ export function LoginPage() {
               type="password"
               autoComplete="current-password"
               placeholder="Enter your password"
-              className="h-11 rounded-xl"
+              className="h-10 rounded-xl"
               {...form.register('password')}
             />
             {form.formState.errors.password && (
@@ -123,14 +123,14 @@ export function LoginPage() {
           <Button
             type="submit"
             size="lg"
-            className="h-11 w-full rounded-xl font-semibold"
+            className="h-10 w-full rounded-xl font-semibold"
             disabled={form.formState.isSubmitting}
           >
             {form.formState.isSubmitting ? 'Signing in...' : 'Sign in'}
           </Button>
         </form>
 
-        <div className="space-y-3 border-t pt-5 text-sm">
+        <div className="space-y-2 border-t pt-4 text-sm">
           <p className="text-center text-muted-foreground">
             New to EWU IUCCARP?{' '}
             <Link to="/signup" className="font-semibold text-foreground hover:underline">
@@ -166,7 +166,7 @@ export function LoginPage() {
                 transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
                 className="overflow-hidden"
               >
-                <div className="grid gap-2 border-t p-3 sm:grid-cols-2">
+                <div className="grid max-h-36 gap-2 overflow-y-auto border-t p-2.5 sm:grid-cols-2">
                   {DEMO_ACCOUNTS.map((acc) => (
                     <button
                       key={acc.email}
