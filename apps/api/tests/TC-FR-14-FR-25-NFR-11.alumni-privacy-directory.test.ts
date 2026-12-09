@@ -16,7 +16,7 @@ describe('FR-14, FR-25, NFR-11, CON-01 & DR-05: Alumni Field-Level Privacy & Ver
     await alumniAgent
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'alumni.demo@example.com', password: TEST_PASSWORD });
+      .send({ email: 'tariq.mahmud@outlook.com', password: TEST_PASSWORD });
 
     // 1. Default privacy: only organization is visible; all other fields + email + phone are null
     const dirDefault = await studentAgent.get('/api/v1/alumni/directory');
@@ -25,7 +25,7 @@ describe('FR-14, FR-25, NFR-11, CON-01 & DR-05: Alumni Field-Level Privacy & Ver
       (a: { userId: number }) => a.userId === 4
     );
     expect(demoDefault).toBeDefined();
-    expect(demoDefault.organization).toBe('Demo Alumni Corp');
+    expect(demoDefault.organization).toBe('Grameen Digital Solutions');
     expect(demoDefault.batchYear).toBeNull();
     expect(demoDefault.currentPosition).toBeNull();
     expect(demoDefault.industry).toBeNull();
@@ -34,7 +34,7 @@ describe('FR-14, FR-25, NFR-11, CON-01 & DR-05: Alumni Field-Level Privacy & Ver
     expect(demoDefault.linkedinUrl).toBeNull();
     expect(demoDefault.publicEmail).toBeNull();
     expect(demoDefault.publicPhone).toBeNull();
-    expect(JSON.stringify(dirDefault.body)).not.toContain('alumni.demo@example.com');
+    expect(JSON.stringify(dirDefault.body)).not.toContain('tariq.mahmud@outlook.com');
     expect(JSON.stringify(dirDefault.body)).not.toContain('+8801700000000');
 
     // Detail endpoint matches default privacy
@@ -76,7 +76,7 @@ describe('FR-14, FR-25, NFR-11, CON-01 & DR-05: Alumni Field-Level Privacy & Ver
       });
 
     const afterPublicToggle = await studentAgent.get('/api/v1/alumni/directory/4');
-    expect(afterPublicToggle.body.profile.publicEmail).toBe('alumni.demo@example.com');
+    expect(afterPublicToggle.body.profile.publicEmail).toBe('tariq.mahmud@outlook.com');
     expect(afterPublicToggle.body.profile.publicPhone).toBe('+8801700000000');
   });
 
@@ -88,7 +88,7 @@ describe('FR-14, FR-25, NFR-11, CON-01 & DR-05: Alumni Field-Level Privacy & Ver
     await founderAgent
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'alumni.founder@example.com', password: TEST_PASSWORD });
+      .send({ email: 'nadia.rahman@bengalcloud.com.bd', password: TEST_PASSWORD });
     await founderAgent
       .put('/api/v1/alumni/profile/me')
       .set('X-Requested-With', 'XMLHttpRequest')

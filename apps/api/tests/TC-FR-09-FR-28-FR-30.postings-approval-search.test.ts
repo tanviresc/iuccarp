@@ -13,7 +13,7 @@ describe('FR-09, FR-11, FR-28 & FR-30: Employer Postings, Admin Approval, Search
     await pendingEmp
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'pending.hr@newcorp.example.com', password: TEST_PASSWORD });
+      .send({ email: 'hr@crescentfintech.com.bd', password: TEST_PASSWORD });
     const blockedRes = await pendingEmp
       .post('/api/v1/career/postings')
       .set('X-Requested-With', 'XMLHttpRequest')
@@ -32,7 +32,7 @@ describe('FR-09, FR-11, FR-28 & FR-30: Employer Postings, Admin Approval, Search
     await empAgent
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'hr@demotech.example.com', password: TEST_PASSWORD });
+      .send({ email: 'hr@synapseit.com.bd', password: TEST_PASSWORD });
 
     const createRes = await empAgent
       .post('/api/v1/career/postings')
@@ -47,7 +47,7 @@ describe('FR-09, FR-11, FR-28 & FR-30: Employer Postings, Admin Approval, Search
         duration: '3 months',
         isPaid: true,
         deadlineAt: futureDeadline,
-        recruitmentEmail: 'jobs@demotech.example.com',
+        recruitmentEmail: 'jobs@synapseit.com.bd',
         skillIds: [1, 3, 5],
       });
     expect(createRes.status).toBe(201);
@@ -129,17 +129,17 @@ describe('FR-09, FR-11, FR-28 & FR-30: Employer Postings, Admin Approval, Search
     const { app, nowProvider, advanceTimeMs } = await createTestHarness();
     const baseMs = nowProvider().getTime();
 
-    const demotechEmp = request.agent(app);
-    await demotechEmp
+    const synapseEmp = request.agent(app);
+    await synapseEmp
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'hr@demotech.example.com', password: TEST_PASSWORD });
+      .send({ email: 'hr@synapseit.com.bd', password: TEST_PASSWORD });
 
     const finbridgeEmp = request.agent(app);
     await finbridgeEmp
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'talent@finbridge.example.com', password: TEST_PASSWORD });
+      .send({ email: 'talent@finbridge.com.bd', password: TEST_PASSWORD });
 
     const adminAgent = request.agent(app);
     await adminAgent
@@ -147,7 +147,7 @@ describe('FR-09, FR-11, FR-28 & FR-30: Employer Postings, Admin Approval, Search
       .set('X-Requested-With', 'XMLHttpRequest')
       .send({ email: 'admin@ewubd.edu', password: TEST_PASSWORD });
 
-    const p1 = await demotechEmp
+    const p1 = await synapseEmp
       .post('/api/v1/career/postings')
       .set('X-Requested-With', 'XMLHttpRequest')
       .send({
@@ -160,7 +160,7 @@ describe('FR-09, FR-11, FR-28 & FR-30: Employer Postings, Admin Approval, Search
         duration: '3 months',
         isPaid: true,
         deadlineAt: new Date(baseMs + 5 * 86_400_000).toISOString(),
-        recruitmentEmail: 'direct-react@demotech.example.com',
+        recruitmentEmail: 'direct-react@synapseit.com.bd',
         skillIds: [2],
       });
     const p2 = await finbridgeEmp
@@ -176,7 +176,7 @@ describe('FR-09, FR-11, FR-28 & FR-30: Employer Postings, Admin Approval, Search
         duration: '12 months',
         isPaid: false,
         deadlineAt: new Date(baseMs + 20 * 86_400_000).toISOString(),
-        recruitmentEmail: 'secret-hr@finbridge.example.com',
+        recruitmentEmail: 'secret-hr@finbridge.com.bd',
         skillIds: [4],
       });
 
@@ -211,21 +211,21 @@ describe('FR-09, FR-11, FR-28 & FR-30: Employer Postings, Admin Approval, Search
 
     // FR-11 direct outreach check across both list and detail endpoints
     const allRes = await studentAgent.get('/api/v1/career/postings');
-    const demoItem = allRes.body.items.find(
+    const synapseItem = allRes.body.items.find(
       (i: { postingId: number }) => i.postingId === p1.body.item.postingId
     );
     const finItem = allRes.body.items.find(
       (i: { postingId: number }) => i.postingId === p2.body.item.postingId
     );
-    expect(demoItem.directContactEmail).toBe('direct-react@demotech.example.com');
+    expect(synapseItem.directContactEmail).toBe('direct-react@synapseit.com.bd');
     expect(finItem.directContactEmail).toBeNull();
     expect(finItem.recruitmentEmail).toBeUndefined();
 
     const finDetail = await studentAgent.get(`/api/v1/career/postings/${p2.body.item.postingId}`);
     expect(finDetail.status).toBe(200);
     expect(finDetail.body.item.directContactEmail).toBeNull();
-    expect(JSON.stringify(finDetail.body)).not.toContain('secret-hr@finbridge.example.com');
-    expect(JSON.stringify(finDetail.body)).not.toContain('talent@finbridge.example.com');
+    expect(JSON.stringify(finDetail.body)).not.toContain('secret-hr@finbridge.com.bd');
+    expect(JSON.stringify(finDetail.body)).not.toContain('talent@finbridge.com.bd');
 
     // Advance server time past p1 deadline (+6 days) & re-authenticate -> p1 closes automatically
     advanceTimeMs(6 * 86_400_000);

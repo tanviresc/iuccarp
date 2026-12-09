@@ -37,7 +37,7 @@ describe('FR-06, FR-20 & NFR-06: Milestone Uploads, Shared Project Record, and F
     await facultyAgent
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'faculty.demo@ewubd.edu', password: TEST_PASSWORD });
+      .send({ email: 'mahmudul.hasan@ewubd.edu', password: TEST_PASSWORD });
     await facultyAgent
       .post(`/api/v1/capstone/proposals/${proposalId}/decision`)
       .set('X-Requested-With', 'XMLHttpRequest')

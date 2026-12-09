@@ -13,15 +13,15 @@ import { Label } from '@/components/ui/label';
 import { ApiError } from '@/lib/api';
 import { useAuth } from './AuthContext';
 
-const DEMO_ACCOUNTS = [
-  { role: 'Student', email: '2024-3-60-001@std.ewubd.edu' },
-  { role: 'Faculty', email: 'faculty.demo@ewubd.edu' },
-  { role: 'Researcher (PI)', email: 'researcher.demo@ewubd.edu' },
-  { role: 'Alumni', email: 'alumni.demo@example.com' },
-  { role: 'Employer', email: 'hr@demotech.example.com' },
-  { role: 'Pending Employer', email: 'pending.hr@newcorp.example.com' },
-  { role: 'Admin', email: 'admin@ewubd.edu' },
-  { role: 'Maintenance', email: 'maintenance@ewubd.edu' },
+const CAMPUS_ACCOUNTS = [
+  { name: 'Arafat Hossain', role: 'Student', email: '2024-3-60-001@std.ewubd.edu' },
+  { name: 'Dr. Mahmudul Hasan', role: 'Faculty', email: 'mahmudul.hasan@ewubd.edu' },
+  { name: 'Prof. Farhana Rahman', role: 'Researcher (PI)', email: 'farhana.rahman@ewubd.edu' },
+  { name: 'Tariq Mahmud', role: 'Alumni', email: 'tariq.mahmud@outlook.com' },
+  { name: 'Sadia Afrin', role: 'Employer', email: 'hr@synapseit.com.bd' },
+  { name: 'Rashedul Karim', role: 'Pending Employer', email: 'hr@crescentfintech.com.bd' },
+  { name: 'Tasnim Chowdhury', role: 'Admin', email: 'admin@ewubd.edu' },
+  { name: 'Imran Kabir', role: 'Maintenance', email: 'maintenance@ewubd.edu' },
 ];
 
 export function LoginPage() {
@@ -29,7 +29,7 @@ export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [serverError, setServerError] = useState<string | null>(null);
-  const [showDemo, setShowDemo] = useState(false);
+  const [showAccounts, setShowAccounts] = useState(false);
 
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -54,9 +54,9 @@ export function LoginPage() {
     }
   };
 
-  const fillDemo = (email: string) => {
+  const fillAccount = (email: string) => {
     form.setValue('email', email);
-    form.setValue('password', 'DemoPassword123!');
+    form.setValue('password', 'EwuCampus2026!');
   };
 
   return (
@@ -145,20 +145,20 @@ export function LoginPage() {
           </p>
         </div>
 
-        {/* Clean collapsible Demo Accounts helper */}
+        {/* Collapsible Campus Accounts helper */}
         <div className="rounded-2xl border bg-card">
           <button
             type="button"
-            onClick={() => setShowDemo((v) => !v)}
+            onClick={() => setShowAccounts((v) => !v)}
             className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-semibold text-muted-foreground hover:text-foreground"
           >
-            <span>Quick Demo Accounts (Password: DemoPassword123!)</span>
+            <span>Campus Accounts (Password: EwuCampus2026!)</span>
             <ChevronDown
-              className={`h-4 w-4 transition-transform ${showDemo ? 'rotate-180' : ''}`}
+              className={`h-4 w-4 transition-transform ${showAccounts ? 'rotate-180' : ''}`}
             />
           </button>
           <AnimatePresence initial={false}>
-            {showDemo && (
+            {showAccounts && (
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
@@ -167,14 +167,21 @@ export function LoginPage() {
                 className="overflow-hidden"
               >
                 <div className="grid max-h-36 gap-2 overflow-y-auto border-t p-2.5 sm:grid-cols-2">
-                  {DEMO_ACCOUNTS.map((acc) => (
+                  {CAMPUS_ACCOUNTS.map((acc) => (
                     <button
                       key={acc.email}
                       type="button"
-                      onClick={() => fillDemo(acc.email)}
+                      onClick={() => fillAccount(acc.email)}
                       className="flex flex-col items-start rounded-xl border bg-background/70 px-3 py-2 text-left transition-colors hover:bg-accent"
                     >
-                      <span className="text-xs font-semibold text-foreground">{acc.role}</span>
+                      <div className="flex w-full items-center justify-between gap-1.5">
+                        <span className="truncate text-xs font-semibold text-foreground">
+                          {acc.name}
+                        </span>
+                        <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                          {acc.role}
+                        </span>
+                      </div>
                       <span className="w-full truncate text-[11px] text-muted-foreground">
                         {acc.email}
                       </span>

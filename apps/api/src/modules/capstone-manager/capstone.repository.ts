@@ -975,7 +975,7 @@ export class DrizzleCapstoneRepository implements CapstoneRepository {
       { type: 'proposal_doc', title: 'Formal Proposal Document (PDF)', days: 14 },
       { type: 'progress_report', title: 'Mid-Term Progress Report', days: 45 },
       { type: 'final_report', title: 'Final Capstone Report & Code ZIP', days: 90 },
-      { type: 'demo_link', title: 'Demo & Repository Link', days: 95 },
+      { type: 'demo_link', title: 'Live Preview & Repository Link', days: 95 },
     ];
     for (const d of defs) {
       await this.db.insert(schema.milestone).values({
@@ -1248,8 +1248,8 @@ export class InMemoryCapstoneRepository implements CapstoneRepository {
     const supByEmail = new Map(this.supervisors.map((s) => [s.email, s]));
     const fallbackSup = this.supervisors[0] ?? {
       userId: 2,
-      fullName: 'Test Faculty',
-      email: 'faculty.demo@ewubd.edu',
+      fullName: 'Dr. Mahmudul Hasan',
+      email: 'mahmudul.hasan@ewubd.edu',
       designation: 'Assistant Professor',
     };
 
@@ -1752,7 +1752,7 @@ export class InMemoryCapstoneRepository implements CapstoneRepository {
       { type: 'proposal_doc', title: 'Formal Proposal Document (PDF)', days: 14 },
       { type: 'progress_report', title: 'Mid-Term Progress Report', days: 45 },
       { type: 'final_report', title: 'Final Capstone Report & Code ZIP', days: 90 },
-      { type: 'demo_link', title: 'Demo & Repository Link', days: 95 },
+      { type: 'demo_link', title: 'Live Preview & Repository Link', days: 95 },
     ];
     for (const d of defs) {
       this.milestones.push({

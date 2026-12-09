@@ -32,7 +32,7 @@ describe('FR-30 & DR-05: Admin verification approval queue', () => {
     const queueRes = await adminAgent.get('/api/v1/admin/verification-requests?status=pending');
     expect(queueRes.status).toBe(200);
     expect(queueRes.body.items).toHaveLength(1);
-    expect(queueRes.body.items[0].applicant.email).toBe('pending.hr@newcorp.example.com');
+    expect(queueRes.body.items[0].applicant.email).toBe('hr@crescentfintech.com.bd');
 
     const beforeEmails = emailLogs.length;
     const approveRes = await adminAgent
@@ -48,7 +48,7 @@ describe('FR-30 & DR-05: Admin verification approval queue', () => {
     const loginRes = await empAgent
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'pending.hr@newcorp.example.com', password: TEST_PASSWORD });
+      .send({ email: 'hr@crescentfintech.com.bd', password: TEST_PASSWORD });
     expect(loginRes.body.user.status).toBe('active');
     const notifRes = await empAgent.get('/api/v1/notifications');
     expect(notifRes.status).toBe(200);
@@ -67,7 +67,7 @@ describe('FR-30 & DR-05: Admin verification approval queue', () => {
     await pendingAgent
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'pending.hr@newcorp.example.com', password: TEST_PASSWORD });
+      .send({ email: 'hr@crescentfintech.com.bd', password: TEST_PASSWORD });
 
     const adminAgent = request.agent(app);
     await adminAgent
@@ -96,7 +96,7 @@ describe('FR-30 & DR-05: Admin verification approval queue', () => {
     const reLogin = await request(app)
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'pending.hr@newcorp.example.com', password: TEST_PASSWORD });
+      .send({ email: 'hr@crescentfintech.com.bd', password: TEST_PASSWORD });
     expect(reLogin.status).toBe(403);
     expect(reLogin.body.code).toBe(ERROR_CODES.AUTH_ACCOUNT_REJECTED);
   });

@@ -11,7 +11,7 @@ describe('FR-16, FR-17, FR-22, FR-23 & FR-38: Research Expertise, RA Openings & 
     await regularFaculty
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'faculty.demo@ewubd.edu', password: TEST_PASSWORD });
+      .send({ email: 'mahmudul.hasan@ewubd.edu', password: TEST_PASSWORD });
 
     // Non-PI faculty receives 403 on PI tools
     expect(
@@ -28,7 +28,7 @@ describe('FR-16, FR-17, FR-22, FR-23 & FR-38: Research Expertise, RA Openings & 
     await pi
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'researcher.demo@ewubd.edu', password: TEST_PASSWORD });
+      .send({ email: 'farhana.rahman@ewubd.edu', password: TEST_PASSWORD });
 
     const tagsRes = await pi
       .put('/api/v1/research/expertise/me')
@@ -94,7 +94,7 @@ describe('FR-16, FR-17, FR-22, FR-23 & FR-38: Research Expertise, RA Openings & 
     await pi
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'researcher.demo@ewubd.edu', password: TEST_PASSWORD });
+      .send({ email: 'farhana.rahman@ewubd.edu', password: TEST_PASSWORD });
 
     const opOpen = await pi
       .post('/api/v1/research/openings')
@@ -180,7 +180,7 @@ describe('FR-16, FR-17, FR-22, FR-23 & FR-38: Research Expertise, RA Openings & 
     await pi
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'researcher.demo@ewubd.edu', password: TEST_PASSWORD });
+      .send({ email: 'farhana.rahman@ewubd.edu', password: TEST_PASSWORD });
 
     const activeRes = await pi
       .post('/api/v1/research/projects')

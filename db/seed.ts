@@ -11,7 +11,7 @@ import {
 } from '../apps/api/src/modules/capstone-manager/seed-fixtures.js';
 import { eq } from 'drizzle-orm';
 
-const DEMO_PASSWORD = 'DemoPassword123!';
+const SEED_PASSWORD = 'EwuCampus2026!';
 
 export async function runSeed(): Promise<void> {
   const encKey = process.env.DATA_ENCRYPTION_KEY ?? '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
@@ -73,9 +73,29 @@ export async function runSeed(): Promise<void> {
         .onDuplicateKeyUpdate({ set: { configValue } });
     }
 
-    // 4. Seed clearly fake demo accounts for every role
-    const passwordHash = await hashPassword(DEMO_PASSWORD);
-    const demoUsers: Array<{
+    // 4. Seed realistic campus & industry partner accounts for every role
+    const passwordHash = await hashPassword(SEED_PASSWORD);
+    const legacyEmailMap: Array<[string, string]> = [
+      ['faculty.demo@ewubd.edu', 'mahmudul.hasan@ewubd.edu'],
+      ['researcher.demo@ewubd.edu', 'farhana.rahman@ewubd.edu'],
+      ['alumni.demo@example.com', 'tariq.mahmud@outlook.com'],
+      ['alumni.founder@example.com', 'nadia.rahman@bengalcloud.com.bd'],
+      ['hr@demotech.example.com', 'hr@synapseit.com.bd'],
+      ['talent@finbridge.example.com', 'talent@finbridge.com.bd'],
+      ['pending.hr@newcorp.example.com', 'hr@crescentfintech.com.bd'],
+    ];
+    for (const [oldEmail, newEmail] of legacyEmailMap) {
+      const [targetExists] = await db
+        .select({ userId: schema.user.userId })
+        .from(schema.user)
+        .where(eq(schema.user.email, newEmail))
+        .limit(1);
+      if (!targetExists) {
+        await db.update(schema.user).set({ email: newEmail }).where(eq(schema.user.email, oldEmail));
+      }
+    }
+
+    const seedUsers: Array<{
       email: string;
       role: 'student' | 'faculty' | 'alumni' | 'employer' | 'admin' | 'maintenance';
       fullName: string;
@@ -88,6 +108,7 @@ export async function runSeed(): Promise<void> {
       admissionTerm?: string;
       expectedGraduationYear?: number;
       orgName?: string;
+      orgWebsite?: string;
       industry?: string;
       allowsDirectOutreach?: boolean;
       recruitmentEmail?: string | null;
@@ -95,7 +116,7 @@ export async function runSeed(): Promise<void> {
       {
         email: '2024-3-60-001@std.ewubd.edu',
         role: 'student',
-        fullName: 'Demo Student (CSE)',
+        fullName: 'Arafat Hossain',
         universityId: '2024-3-60-001',
         status: 'active',
         preferredLanguage: 'en',
@@ -104,9 +125,9 @@ export async function runSeed(): Promise<void> {
         expectedGraduationYear: 2028,
       },
       {
-        email: 'faculty.demo@ewubd.edu',
+        email: 'mahmudul.hasan@ewubd.edu',
         role: 'faculty',
-        fullName: 'Dr. Demo Faculty',
+        fullName: 'Dr. Mahmudul Hasan',
         universityId: null,
         status: 'active',
         preferredLanguage: 'en',
@@ -115,9 +136,9 @@ export async function runSeed(): Promise<void> {
         isResearcher: false,
       },
       {
-        email: 'researcher.demo@ewubd.edu',
+        email: 'farhana.rahman@ewubd.edu',
         role: 'faculty',
-        fullName: 'Prof. Demo Researcher (PI)',
+        fullName: 'Prof. Farhana Rahman',
         universityId: null,
         status: 'active',
         preferredLanguage: 'en',
@@ -126,64 +147,67 @@ export async function runSeed(): Promise<void> {
         isResearcher: true,
       },
       {
-        email: 'alumni.demo@example.com',
+        email: 'tariq.mahmud@outlook.com',
         role: 'alumni',
-        fullName: 'Demo Alumni Member',
+        fullName: 'Tariq Mahmud',
         universityId: '2019-1-60-012',
         status: 'active',
         preferredLanguage: 'bn',
         mobile: '+8801700000004',
       },
       {
-        email: 'alumni.founder@example.com',
+        email: 'nadia.rahman@bengalcloud.com.bd',
         role: 'alumni',
-        fullName: 'Nadia Rahman (Alumni Founder)',
+        fullName: 'Nadia Rahman',
         universityId: '2018-1-60-031',
         status: 'active',
         preferredLanguage: 'en',
         mobile: '+8801700000010',
       },
       {
-        email: 'hr@demotech.example.com',
+        email: 'hr@synapseit.com.bd',
         role: 'employer',
-        fullName: 'Demo Employer HR',
+        fullName: 'Sadia Afrin',
         universityId: null,
         status: 'active',
         preferredLanguage: 'en',
         mobile: '+8801700000005',
-        orgName: 'DemoTech Solutions Ltd.',
+        orgName: 'Synapse IT Solutions Ltd.',
+        orgWebsite: 'https://synapseit.com.bd',
         industry: 'Software & IT',
         allowsDirectOutreach: true,
-        recruitmentEmail: 'hr@demotech.example.com',
+        recruitmentEmail: 'hr@synapseit.com.bd',
       },
       {
-        email: 'talent@finbridge.example.com',
+        email: 'talent@finbridge.com.bd',
         role: 'employer',
-        fullName: 'FinBridge Talent Lead',
+        fullName: 'Kamrul Islam',
         universityId: null,
         status: 'active',
         preferredLanguage: 'en',
         mobile: '+8801700000009',
         orgName: 'FinBridge Analytics',
+        orgWebsite: 'https://finbridge.com.bd',
         industry: 'FinTech',
         allowsDirectOutreach: false,
-        recruitmentEmail: 'private-hr@finbridge.example.com',
+        recruitmentEmail: 'private-hr@finbridge.com.bd',
       },
       {
-        email: 'pending.hr@newcorp.example.com',
+        email: 'hr@crescentfintech.com.bd',
         role: 'employer',
-        fullName: 'Pending Employer HR',
+        fullName: 'Rashedul Karim',
         universityId: null,
         status: 'pending_admin',
         preferredLanguage: 'en',
         mobile: '+8801700000006',
-        orgName: 'NewCorp Ventures',
+        orgName: 'Crescent FinTech Ltd.',
+        orgWebsite: 'https://crescentfintech.com.bd',
         industry: 'FinTech',
       },
       {
         email: 'admin@ewubd.edu',
         role: 'admin',
-        fullName: 'Career Office Admin',
+        fullName: 'Tasnim Chowdhury',
         universityId: null,
         status: 'active',
         preferredLanguage: 'en',
@@ -192,7 +216,7 @@ export async function runSeed(): Promise<void> {
       {
         email: 'maintenance@ewubd.edu',
         role: 'maintenance',
-        fullName: 'System Maintenance Lead',
+        fullName: 'Imran Kabir',
         universityId: null,
         status: 'active',
         preferredLanguage: 'en',
@@ -200,7 +224,7 @@ export async function runSeed(): Promise<void> {
       },
     ];
 
-    for (const u of demoUsers) {
+    for (const u of seedUsers) {
       const existing = await db
         .select()
         .from(schema.user)
@@ -210,6 +234,10 @@ export async function runSeed(): Promise<void> {
       let userId: number;
       if (existing.length > 0 && existing[0]) {
         userId = existing[0].userId;
+        await db
+          .update(schema.user)
+          .set({ fullName: u.fullName, passwordHash })
+          .where(eq(schema.user.userId, userId));
       } else {
         const [result] = await db.insert(schema.user).values({
           email: u.email,
@@ -254,22 +282,25 @@ export async function runSeed(): Promise<void> {
           .insert(schema.employerProfile)
           .values({
             userId,
-            organizationName: u.orgName ?? 'Demo Employer',
+            organizationName: u.orgName ?? 'Partner Organization',
             industry: u.industry ?? 'Technology',
-            website: 'https://example.com',
+            website: u.orgWebsite ?? 'https://synapseit.com.bd',
             officialEmail: u.email,
             allowsDirectOutreach: u.allowsDirectOutreach ?? false,
             recruitmentEmail: u.recruitmentEmail ?? null,
           })
           .onDuplicateKeyUpdate({
             set: {
-              organizationName: u.orgName ?? 'Demo Employer',
+              organizationName: u.orgName ?? 'Partner Organization',
+              industry: u.industry ?? 'Technology',
+              website: u.orgWebsite ?? 'https://synapseit.com.bd',
+              officialEmail: u.email,
               allowsDirectOutreach: u.allowsDirectOutreach ?? false,
               recruitmentEmail: u.recruitmentEmail ?? null,
             },
           });
       } else if (u.role === 'alumni') {
-        const isFounder = u.email === 'alumni.founder@example.com';
+        const isFounder = u.email === 'nadia.rahman@bengalcloud.com.bd';
         await db
           .insert(schema.alumniProfile)
           .values({
@@ -277,19 +308,20 @@ export async function runSeed(): Promise<void> {
             batchYear: isFounder ? 2018 : 2019,
             graduationYear: isFounder ? 2022 : 2023,
             currentPosition: isFounder ? 'Co-Founder & CTO' : 'Senior Software Engineer',
-            organization: isFounder ? 'Bengal Cloud Labs' : 'Demo Alumni Corp',
+            organization: isFounder ? 'Bengal Cloud Labs' : 'Grameen Digital Solutions',
             industry: isFounder ? 'Cloud & SaaS' : 'Software & IT',
             careerPath: isFounder
               ? 'Started as Backend Intern -> Lead Engineer -> Startup CTO'
               : 'EWU CSE -> FinTech Backend Engineer',
             higherStudies: isFounder ? 'MSc in Distributed Systems' : null,
             preferredContact: isFounder ? 'linkedin' : 'in_platform',
-            linkedinUrl: isFounder ? 'https://linkedin.com/in/nadia-ewu-demo' : null,
+            linkedinUrl: isFounder ? 'https://linkedin.com/in/nadia-rahman-ewu' : null,
           })
           .onDuplicateKeyUpdate({
             set: {
-              organization: isFounder ? 'Bengal Cloud Labs' : 'Demo Alumni Corp',
+              organization: isFounder ? 'Bengal Cloud Labs' : 'Grameen Digital Solutions',
               currentPosition: isFounder ? 'Co-Founder & CTO' : 'Senior Software Engineer',
+              linkedinUrl: isFounder ? 'https://linkedin.com/in/nadia-rahman-ewu' : null,
             },
           });
       }
@@ -323,10 +355,10 @@ export async function runSeed(): Promise<void> {
       return row;
     };
 
-    const demoStudent = await resolveUser('2024-3-60-001@std.ewubd.edu');
-    const demoFaculty = await resolveUser('faculty.demo@ewubd.edu');
-    const demoResearcher = await resolveUser('researcher.demo@ewubd.edu');
-    const demoAdmin = await resolveUser('admin@ewubd.edu');
+    const seedStudent = await resolveUser('2024-3-60-001@std.ewubd.edu');
+    const seedFaculty = await resolveUser('mahmudul.hasan@ewubd.edu');
+    const seedResearcher = await resolveUser('farhana.rahman@ewubd.edu');
+    const seedAdmin = await resolveUser('admin@ewubd.edu');
 
     const existingArchives = await db.select().from(schema.archivedProject);
     const existingArchiveTitles = new Set(existingArchives.map((a) => a.title));
@@ -334,7 +366,7 @@ export async function runSeed(): Promise<void> {
     for (const item of SEED_ARCHIVED_PROJECTS) {
       if (existingArchiveTitles.has(item.title)) continue;
       const supervisorId =
-        item.supervisorEmail === demoResearcher.email ? demoResearcher.userId : demoFaculty.userId;
+        item.supervisorEmail === seedResearcher.email ? seedResearcher.userId : seedFaculty.userId;
       const domainId = domainByName.get(item.domainName);
       if (!domainId) continue;
 
@@ -351,7 +383,7 @@ export async function runSeed(): Promise<void> {
         futureWork: item.futureWork,
         reportUrl: item.reportUrl,
         githubUrl: item.githubUrl,
-        archivedBy: demoAdmin.userId,
+        archivedBy: seedAdmin.userId,
         archivedAt: now,
       });
 
@@ -370,7 +402,7 @@ export async function runSeed(): Promise<void> {
     const existingTopicTitles = new Set(existingTopics.map((t) => t.title));
     const sampleTopics = [
       {
-        facultyId: demoFaculty.userId,
+        facultyId: seedFaculty.userId,
         title: 'Smart Campus IoT Energy Telemetry & Anomaly Alerts',
         description: 'Build a real-time classroom power monitor with anomaly alerts and mobile dashboard.',
         requiredSkills: 'TypeScript, Node.js, MQTT, MySQL',
@@ -378,7 +410,7 @@ export async function runSeed(): Promise<void> {
         status: 'open' as const,
       },
       {
-        facultyId: demoFaculty.userId,
+        facultyId: seedFaculty.userId,
         title: 'Automated Accessibility Checker for University Portals',
         description: 'Develop a CI/browser audit pipeline checking WCAG 2.1 AA contrast and keyboard flows.',
         requiredSkills: 'TypeScript, React, Playwright',
@@ -386,7 +418,7 @@ export async function runSeed(): Promise<void> {
         status: 'open' as const,
       },
       {
-        facultyId: demoResearcher.userId,
+        facultyId: seedResearcher.userId,
         title: 'Bangla Clinical Named Entity Recognition from Medical Notes',
         description: 'Fine-tune transformer models to extract medication and dosage entities from Bangla text.',
         requiredSkills: 'Python, PyTorch, NLP',
@@ -394,7 +426,7 @@ export async function runSeed(): Promise<void> {
         status: 'open' as const,
       },
       {
-        facultyId: demoResearcher.userId,
+        facultyId: seedResearcher.userId,
         title: 'Legacy Campus Network Packet Inspector (Cohort Filled)',
         description: 'Analyze synthetic packet captures for suspicious DNS tunneling patterns.',
         requiredSkills: 'Python, Networking, Cybersecurity',
@@ -411,7 +443,7 @@ export async function runSeed(): Promise<void> {
     const existingIdeas = await db.select().from(schema.idea);
     if (existingIdeas.length === 0) {
       const [ideaRes] = await db.insert(schema.idea).values({
-        studentId: demoStudent.userId,
+        studentId: seedStudent.userId,
         title: 'Dhaka Traffic Signal Optimizer with Sensor Telemetry',
         description:
           'Use road intersection sensor feeds to predict congestion windows and suggest adaptive green-light intervals.',
@@ -421,13 +453,13 @@ export async function runSeed(): Promise<void> {
       });
       await db.insert(schema.ideaComment).values({
         ideaId: ideaRes.insertId,
-        authorId: demoFaculty.userId,
+        authorId: seedFaculty.userId,
         commentType: 'faculty_advice',
         body: 'Good direction—review the 2025 Dhaka Traffic Congestion Predictor archive limitations and focus on nighttime/monsoon edge cases.',
         createdAt: now,
       });
       await db.insert(schema.idea).values({
-        studentId: demoStudent.userId,
+        studentId: seedStudent.userId,
         title: 'EWU Peer Code Review Rubric Assistant',
         description: 'Help lab instructors score TypeScript assignments with rubric checklists and inline hints.',
         keywords: 'rubric, grading, typescript, education',
@@ -440,12 +472,12 @@ export async function runSeed(): Promise<void> {
     if (existingTeams.length === 0) {
       const [teamRes] = await db.insert(schema.team).values({
         name: 'Team Alpha (CSE)',
-        createdBy: demoStudent.userId,
+        createdBy: seedStudent.userId,
         createdAt: now,
       });
       await db.insert(schema.teamMember).values({
         teamId: teamRes.insertId,
-        studentId: demoStudent.userId,
+        studentId: seedStudent.userId,
         joinedAt: now,
       });
 
@@ -453,7 +485,7 @@ export async function runSeed(): Promise<void> {
       const [propRes] = await db.insert(schema.proposal).values({
         teamId: teamRes.insertId,
         topicId: firstTopic?.topicId ?? null,
-        supervisorId: demoFaculty.userId,
+        supervisorId: seedFaculty.userId,
         title: 'Campus Smart Energy Telemetry Dashboard',
         abstract:
           'A modular web and IoT telemetry platform that tracks building power spikes and warns facilities teams before peak overload.',
@@ -469,7 +501,7 @@ export async function runSeed(): Promise<void> {
         { type: 'proposal_doc', title: 'Formal Proposal Document (PDF)', days: 14 },
         { type: 'progress_report', title: 'Mid-Term Progress Report', days: 45 },
         { type: 'final_report', title: 'Final Capstone Report & Code ZIP', days: 90 },
-        { type: 'demo_link', title: 'Demo & Repository Link', days: 95 },
+        { type: 'demo_link', title: 'Live Preview & Repository Link', days: 95 },
       ];
       for (const m of milestoneDefs) {
         const dueAt = new Date(dueBase.getTime() + m.days * 86_400_000);
@@ -483,26 +515,35 @@ export async function runSeed(): Promise<void> {
           demoUrl: null,
         });
       }
+    } else {
+      await db
+        .update(schema.milestone)
+        .set({ title: 'Live Preview & Repository Link' })
+        .where(eq(schema.milestone.title, 'Demo & Repository Link'));
     }
 
     // 6. Phase 3 Career Seed: Portfolio, Postings, Applications & Interviews
     const allSkills = await db.select().from(schema.skill);
     const skillByName = new Map(allSkills.map((s) => [s.name, s.skillId]));
-    const demoEmployer = await resolveUser('hr@demotech.example.com');
-    const finbridgeEmployer = await resolveUser('talent@finbridge.example.com');
+    const seedEmployer = await resolveUser('hr@synapseit.com.bd');
+    const finbridgeEmployer = await resolveUser('talent@finbridge.com.bd');
 
     const existingPortfolios = await db
       .select()
       .from(schema.portfolio)
-      .where(eq(schema.portfolio.studentId, demoStudent.userId))
+      .where(eq(schema.portfolio.studentId, seedStudent.userId))
       .limit(1);
 
     let studentPortfolioId: number;
     if (existingPortfolios.length > 0 && existingPortfolios[0]) {
       studentPortfolioId = existingPortfolios[0].portfolioId;
+      await db
+        .update(schema.portfolioItem)
+        .set({ linkUrl: 'https://github.com/arafat-hossain/energy-telemetry' })
+        .where(eq(schema.portfolioItem.linkUrl, 'https://github.com/ewu-demo/energy-telemetry'));
     } else {
       const [pRes] = await db.insert(schema.portfolio).values({
-        studentId: demoStudent.userId,
+        studentId: seedStudent.userId,
         headline: 'Full-Stack Software Engineering Student (CSE, EWU)',
         summary:
           'Building scalable TypeScript, React, and MySQL web applications with a focus on accessibility and clean REST APIs.',
@@ -521,7 +562,7 @@ export async function runSeed(): Promise<void> {
           organization: 'East West University',
           startDate: '2026-01-15',
           endDate: '2026-05-20',
-          linkUrl: 'https://github.com/ewu-demo/energy-telemetry',
+          linkUrl: 'https://github.com/arafat-hossain/energy-telemetry',
         },
         {
           portfolioId: studentPortfolioId,
@@ -546,6 +587,15 @@ export async function runSeed(): Promise<void> {
       }
     }
 
+    await db
+      .update(schema.posting)
+      .set({ recruitmentEmail: 'hr@synapseit.com.bd' })
+      .where(eq(schema.posting.recruitmentEmail, 'hr@demotech.example.com'));
+    await db
+      .update(schema.posting)
+      .set({ recruitmentEmail: 'private-hr@finbridge.com.bd' })
+      .where(eq(schema.posting.recruitmentEmail, 'private-hr@finbridge.example.com'));
+
     const existingPostings = await db.select().from(schema.posting);
     const existingPostingTitles = new Set(existingPostings.map((p) => p.title));
     const seedPostings: Array<{
@@ -566,7 +616,7 @@ export async function runSeed(): Promise<void> {
       skills: string[];
     }> = [
       {
-        employerId: demoEmployer.userId,
+        employerId: seedEmployer.userId,
         title: 'Software Engineering Intern (React & TypeScript)',
         postingType: 'internship',
         field: 'Software Engineering',
@@ -590,12 +640,12 @@ export async function runSeed(): Promise<void> {
           },
         ],
         deadlineDays: 45,
-        recruitmentEmail: 'hr@demotech.example.com',
+        recruitmentEmail: 'hr@synapseit.com.bd',
         status: 'published',
         skills: ['TypeScript', 'React', 'REST APIs'],
       },
       {
-        employerId: demoEmployer.userId,
+        employerId: seedEmployer.userId,
         title: 'Junior Full-Stack Developer (Node.js + SQL)',
         postingType: 'job',
         field: 'Software Engineering',
@@ -614,7 +664,7 @@ export async function runSeed(): Promise<void> {
           },
         ],
         deadlineDays: 60,
-        recruitmentEmail: 'hr@demotech.example.com',
+        recruitmentEmail: 'hr@synapseit.com.bd',
         status: 'published',
         skills: ['TypeScript', 'Node.js', 'SQL', 'Docker'],
       },
@@ -638,12 +688,12 @@ export async function runSeed(): Promise<void> {
           },
         ],
         deadlineDays: 35,
-        recruitmentEmail: 'private-hr@finbridge.example.com',
+        recruitmentEmail: 'private-hr@finbridge.com.bd',
         status: 'published',
         skills: ['Python', 'SQL', 'Data Analysis'],
       },
       {
-        employerId: demoEmployer.userId,
+        employerId: seedEmployer.userId,
         title: 'QA Automation Trainee (Pending Career Office Approval)',
         postingType: 'internship',
         field: 'Quality Assurance',
@@ -656,7 +706,7 @@ export async function runSeed(): Promise<void> {
         eligibility: 'Open to all CSE students',
         screeningQuestions: [],
         deadlineDays: 50,
-        recruitmentEmail: 'hr@demotech.example.com',
+        recruitmentEmail: 'hr@synapseit.com.bd',
         status: 'pending_approval',
         skills: ['TypeScript', 'REST APIs'],
       },
@@ -683,7 +733,7 @@ export async function runSeed(): Promise<void> {
         deadlineAt,
         recruitmentEmail: sp.recruitmentEmail,
         status: sp.status,
-        reviewedBy: sp.status === 'published' ? demoAdmin.userId : null,
+        reviewedBy: sp.status === 'published' ? seedAdmin.userId : null,
         reviewedAt: sp.status === 'published' ? now : null,
         createdAt: now,
       });
@@ -706,7 +756,7 @@ export async function runSeed(): Promise<void> {
       if (existingApps.length === 0) {
         const [appRes] = await db.insert(schema.application).values({
           postingId: firstPublishedPostingId,
-          studentId: demoStudent.userId,
+          studentId: seedStudent.userId,
           status: 'interview',
           applicantDescription:
             'Final-year EWU CSE undergraduate focused on accessible React UI engineering and TypeScript monorepos.',
@@ -725,20 +775,25 @@ export async function runSeed(): Promise<void> {
           applicationId: appRes.insertId,
           scheduledAt: new Date(now.getTime() + 5 * 86_400_000),
           mode: 'online',
-          locationOrLink: 'https://meet.example.com/demotech-interview',
+          locationOrLink: 'https://meet.synapseit.com.bd/interview-101',
           notes: 'Prepare to walk through your React & TypeScript capstone project.',
         });
+      } else {
+        await db
+          .update(schema.interview)
+          .set({ locationOrLink: 'https://meet.synapseit.com.bd/interview-101' })
+          .where(eq(schema.interview.locationOrLink, 'https://meet.example.com/demotech-interview'));
       }
     }
 
     // 7. Phase 4 Alumni & Meetup Seed: Privacy toggles, mentorship, feed, meetup & open 1-on-1 slots
-    const demoAlumni = await resolveUser('alumni.demo@example.com');
-    const founderAlumni = await resolveUser('alumni.founder@example.com');
+    const seedAlumni = await resolveUser('tariq.mahmud@outlook.com');
+    const founderAlumni = await resolveUser('nadia.rahman@bengalcloud.com.bd');
 
     for (const [fieldName, visibility] of Object.entries(DEFAULT_ALUMNI_FIELD_PRIVACY)) {
       await db
         .insert(schema.alumniFieldPrivacy)
-        .values({ userId: demoAlumni.userId, fieldName, visibility })
+        .values({ userId: seedAlumni.userId, fieldName, visibility })
         .onDuplicateKeyUpdate({ set: { fieldName } });
     }
 
@@ -773,7 +828,7 @@ export async function runSeed(): Promise<void> {
           createdAt: now,
         },
         {
-          alumnusId: demoAlumni.userId,
+          alumnusId: seedAlumni.userId,
           postType: 'job_referral',
           title: 'TypeScript & Node.js Associate Referral Window Open',
           body: 'My engineering team has two openings for final-year interns. Send a mentorship/referral request with your portfolio link.',
@@ -785,7 +840,7 @@ export async function runSeed(): Promise<void> {
     const existingMentorship = await db.select().from(schema.mentorshipRequest);
     if (existingMentorship.length === 0) {
       await db.insert(schema.mentorshipRequest).values({
-        studentId: demoStudent.userId,
+        studentId: seedStudent.userId,
         alumnusId: founderAlumni.userId,
         requestType: 'mentorship',
         topic: 'Distributed systems architecture career advice',
@@ -804,7 +859,7 @@ export async function runSeed(): Promise<void> {
         eventDate,
         venue: 'EWU Main Auditorium & Courtyard, Aftabnagar',
         registrationOpen: true,
-        createdBy: demoAdmin.userId,
+        createdBy: seedAdmin.userId,
       });
 
       const [s1] = await db.insert(schema.businessShowcase).values({
@@ -812,14 +867,14 @@ export async function runSeed(): Promise<void> {
         alumnusId: founderAlumni.userId,
         businessName: 'Bengal Cloud Labs',
         description: 'Cloud-native telemetry and observability SaaS built in Dhaka.',
-        website: 'https://bengalcloud.example.com',
+        website: 'https://bengalcloud.com.bd',
       });
       const [s2] = await db.insert(schema.businessShowcase).values({
         meetupId: meetupRes.insertId,
-        alumnusId: demoAlumni.userId,
-        businessName: 'Demo Alumni Tech Advisory',
+        alumnusId: seedAlumni.userId,
+        businessName: 'Dhaka Dev Mentors',
         description: 'Mock technical interviews and career readiness mentoring.',
-        website: 'https://demoalumni.example.com',
+        website: 'https://dhakadevmentors.com.bd',
       });
 
       const dayStart = new Date(now.getTime() + 30 * 86_400_000);
@@ -850,6 +905,15 @@ export async function runSeed(): Promise<void> {
           status: 'open',
         },
       ]);
+    } else {
+      await db
+        .update(schema.businessShowcase)
+        .set({ website: 'https://bengalcloud.com.bd' })
+        .where(eq(schema.businessShowcase.website, 'https://bengalcloud.example.com'));
+      await db
+        .update(schema.businessShowcase)
+        .set({ businessName: 'Dhaka Dev Mentors', website: 'https://dhakadevmentors.com.bd' })
+        .where(eq(schema.businessShowcase.businessName, 'Demo Alumni Tech Advisory'));
     }
 
     // 8. Phase 5 Research Basics Seed: Faculty Expertise, Research Projects, RA Openings & Continuation Request
@@ -862,10 +926,10 @@ export async function runSeed(): Promise<void> {
       await db
         .insert(schema.facultyExpertise)
         .values([
-          { facultyId: demoResearcher.userId, domainId: aiDomainId, proficiency: 'expert' },
-          { facultyId: demoResearcher.userId, domainId: dsDomainId, proficiency: 'intermediate' },
-          { facultyId: demoFaculty.userId, domainId: seDomainId, proficiency: 'expert' },
-          { facultyId: demoFaculty.userId, domainId: netDomainId, proficiency: 'intermediate' },
+          { facultyId: seedResearcher.userId, domainId: aiDomainId, proficiency: 'expert' },
+          { facultyId: seedResearcher.userId, domainId: dsDomainId, proficiency: 'intermediate' },
+          { facultyId: seedFaculty.userId, domainId: seDomainId, proficiency: 'expert' },
+          { facultyId: seedFaculty.userId, domainId: netDomainId, proficiency: 'intermediate' },
         ])
         .onDuplicateKeyUpdate({ set: { proficiency: 'expert' } });
 
@@ -878,7 +942,7 @@ export async function runSeed(): Promise<void> {
 
       if (!existingRProjectTitles.has('Bangla Clinical NLP Benchmark & Bias Evaluation')) {
         const [rp1] = await db.insert(schema.researchProject).values({
-          piId: demoResearcher.userId,
+          piId: seedResearcher.userId,
           title: 'Bangla Clinical NLP Benchmark & Bias Evaluation',
           description:
             'Curating de-identified Bangla clinical discharge notes to evaluate named-entity accuracy and fairness.',
@@ -892,7 +956,7 @@ export async function runSeed(): Promise<void> {
 
       if (!existingRProjectTitles.has('Dhaka Urban Mobility Demand Forecasting with Graph Nets')) {
         await db.insert(schema.researchProject).values({
-          piId: demoResearcher.userId,
+          piId: seedResearcher.userId,
           title: 'Dhaka Urban Mobility Demand Forecasting with Graph Nets',
           description:
             'Spatio-temporal graph neural networks predicting bus corridor overcrowding.',
@@ -905,7 +969,7 @@ export async function runSeed(): Promise<void> {
 
       if (!existingRProjectTitles.has('Campus Microgrid Fault Telemetry & Load Balancing')) {
         const [rp3] = await db.insert(schema.researchProject).values({
-          piId: demoResearcher.userId,
+          piId: seedResearcher.userId,
           title: 'Campus Microgrid Fault Telemetry & Load Balancing',
           description:
             'Completed two-semester telemetry study across academic labs with open continuation datasets.',
@@ -921,7 +985,7 @@ export async function runSeed(): Promise<void> {
       if (existingOpenings.length === 0) {
         await db.insert(schema.raOpening).values([
           {
-            piId: demoResearcher.userId,
+            piId: seedResearcher.userId,
             rprojectId: activeAiProjId,
             title: 'Undergraduate Research Assistant — Bangla Clinical NLP',
             description:
@@ -932,7 +996,7 @@ export async function runSeed(): Promise<void> {
             status: 'open',
           },
           {
-            piId: demoResearcher.userId,
+            piId: seedResearcher.userId,
             rprojectId: null,
             title: 'Research Assistant — Data Engineering & Pipeline Automation',
             description:
@@ -950,7 +1014,7 @@ export async function runSeed(): Promise<void> {
         if (existingCont.length === 0) {
           await db.insert(schema.continuationRequest).values({
             rprojectId: completedProjId,
-            studentId: demoStudent.userId,
+            studentId: seedStudent.userId,
             justification:
               'I would like to extend the completed microgrid dataset with solar rooftop battery forecasting for my senior study.',
             status: 'pending',
@@ -963,7 +1027,7 @@ export async function runSeed(): Promise<void> {
     }
 
     console.log(
-      `[seed] Seeded departments, lookups, system_config, ${demoUsers.length} demo accounts (password: ${DEMO_PASSWORD}), ${SEED_ARCHIVED_PROJECTS.length} archived capstones, topics, ideas, capstone proposal, career postings/portfolio, alumni/meetup, and research basics.`
+      `[seed] Seeded departments, lookups, system_config, ${seedUsers.length} seeded accounts (password: ${SEED_PASSWORD}), ${SEED_ARCHIVED_PROJECTS.length} archived capstones, topics, ideas, capstone proposal, career postings/portfolio, alumni/meetup, and research basics.`
     );
   } finally {
     await pool.end();

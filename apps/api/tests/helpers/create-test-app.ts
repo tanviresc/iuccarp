@@ -58,7 +58,7 @@ import {
   NotificationService,
 } from '../../src/modules/notification-service/index.js';
 
-export const TEST_PASSWORD = 'DemoPassword123!';
+export const TEST_PASSWORD = 'EwuCampus2026!';
 
 class InMemoryFileStorage implements FileStorage {
   private readonly files = new Map<string, Buffer>();
@@ -113,7 +113,7 @@ export async function createTestHarness(initialNow = new Date('2026-12-07T10:00:
       personalEmail: null,
       passwordHash,
       role: 'student',
-      fullName: 'Test Student',
+      fullName: 'Arafat Hossain',
       mobileEncrypted: mobileEnc,
       universityId: '2024-3-60-001',
       preferredLanguage: 'en',
@@ -126,11 +126,11 @@ export async function createTestHarness(initialNow = new Date('2026-12-07T10:00:
     },
     {
       userId: 2,
-      email: 'faculty.demo@ewubd.edu',
+      email: 'mahmudul.hasan@ewubd.edu',
       personalEmail: null,
       passwordHash,
       role: 'faculty',
-      fullName: 'Test Faculty',
+      fullName: 'Dr. Mahmudul Hasan',
       mobileEncrypted: mobileEnc,
       universityId: null,
       preferredLanguage: 'en',
@@ -143,11 +143,11 @@ export async function createTestHarness(initialNow = new Date('2026-12-07T10:00:
     },
     {
       userId: 3,
-      email: 'researcher.demo@ewubd.edu',
+      email: 'farhana.rahman@ewubd.edu',
       personalEmail: null,
       passwordHash,
       role: 'faculty',
-      fullName: 'Test Researcher PI',
+      fullName: 'Prof. Farhana Rahman',
       mobileEncrypted: mobileEnc,
       universityId: null,
       preferredLanguage: 'en',
@@ -160,11 +160,11 @@ export async function createTestHarness(initialNow = new Date('2026-12-07T10:00:
     },
     {
       userId: 4,
-      email: 'alumni.demo@example.com',
+      email: 'tariq.mahmud@outlook.com',
       personalEmail: null,
       passwordHash,
       role: 'alumni',
-      fullName: 'Test Alumni',
+      fullName: 'Tariq Mahmud',
       mobileEncrypted: mobileEnc,
       universityId: '2019-1-60-012',
       preferredLanguage: 'bn',
@@ -177,11 +177,11 @@ export async function createTestHarness(initialNow = new Date('2026-12-07T10:00:
     },
     {
       userId: 5,
-      email: 'hr@demotech.example.com',
+      email: 'hr@synapseit.com.bd',
       personalEmail: null,
       passwordHash,
       role: 'employer',
-      fullName: 'Test Employer',
+      fullName: 'Sadia Afrin',
       mobileEncrypted: mobileEnc,
       universityId: null,
       preferredLanguage: 'en',
@@ -194,11 +194,11 @@ export async function createTestHarness(initialNow = new Date('2026-12-07T10:00:
     },
     {
       userId: 6,
-      email: 'pending.hr@newcorp.example.com',
+      email: 'hr@crescentfintech.com.bd',
       personalEmail: null,
       passwordHash,
       role: 'employer',
-      fullName: 'Pending Employer',
+      fullName: 'Rashedul Karim',
       mobileEncrypted: mobileEnc,
       universityId: null,
       preferredLanguage: 'en',
@@ -215,7 +215,7 @@ export async function createTestHarness(initialNow = new Date('2026-12-07T10:00:
       personalEmail: null,
       passwordHash,
       role: 'admin',
-      fullName: 'Test Admin',
+      fullName: 'Tasnim Chowdhury',
       mobileEncrypted: mobileEnc,
       universityId: null,
       preferredLanguage: 'en',
@@ -232,7 +232,7 @@ export async function createTestHarness(initialNow = new Date('2026-12-07T10:00:
       personalEmail: null,
       passwordHash,
       role: 'maintenance',
-      fullName: 'Test Maintenance',
+      fullName: 'Imran Kabir',
       mobileEncrypted: mobileEnc,
       universityId: null,
       preferredLanguage: 'en',
@@ -262,11 +262,11 @@ export async function createTestHarness(initialNow = new Date('2026-12-07T10:00:
     },
     {
       userId: 10,
-      email: 'talent@finbridge.example.com',
+      email: 'talent@finbridge.com.bd',
       personalEmail: null,
       passwordHash,
       role: 'employer',
-      fullName: 'FinBridge Talent Lead',
+      fullName: 'Kamrul Islam',
       mobileEncrypted: mobileEnc,
       universityId: null,
       preferredLanguage: 'en',
@@ -296,7 +296,7 @@ export async function createTestHarness(initialNow = new Date('2026-12-07T10:00:
     },
     {
       userId: 12,
-      email: 'alumni.founder@example.com',
+      email: 'nadia.rahman@bengalcloud.com.bd',
       personalEmail: null,
       passwordHash,
       role: 'alumni',
@@ -356,12 +356,12 @@ export async function createTestHarness(initialNow = new Date('2026-12-07T10:00:
       batchYear: 2019,
       graduationYear: 2023,
       currentPosition: 'Software Engineer',
-      organization: 'Demo Alumni Corp',
+      organization: 'Grameen Digital Solutions',
       industry: 'IT',
       careerPath: 'CSE Grad -> FinTech Backend Engineer',
       higherStudies: 'MSc in Computer Science',
       preferredContact: 'in_platform',
-      linkedinUrl: 'https://linkedin.com/in/demo-alumni',
+      linkedinUrl: 'https://linkedin.com/in/tariq-mahmud-ewu',
     },
   });
   accountRepo.seedProfile({
@@ -389,27 +389,27 @@ export async function createTestHarness(initialNow = new Date('2026-12-07T10:00:
       careerPath: 'Started as Backend Intern -> CTO',
       higherStudies: 'MSc in Distributed Systems',
       preferredContact: 'linkedin',
-      linkedinUrl: 'https://linkedin.com/in/nadia-ewu-demo',
+      linkedinUrl: 'https://linkedin.com/in/nadia-rahman-ewu',
     },
   });
   accountRepo.seedProfile({
     employerProfile: {
       userId: 5,
-      organizationName: 'DemoTech Solutions',
+      organizationName: 'Synapse IT Solutions Ltd.',
       industry: 'IT',
-      website: 'https://example.com',
-      officialEmail: 'hr@demotech.example.com',
+      website: 'https://synapseit.com.bd',
+      officialEmail: 'hr@synapseit.com.bd',
       allowsDirectOutreach: true,
-      recruitmentEmail: 'hr@demotech.example.com',
+      recruitmentEmail: 'hr@synapseit.com.bd',
     },
   });
   accountRepo.seedProfile({
     employerProfile: {
       userId: 6,
-      organizationName: 'NewCorp Ventures',
+      organizationName: 'Crescent FinTech Ltd.',
       industry: 'FinTech',
-      website: 'https://newcorp.example.com',
-      officialEmail: 'pending.hr@newcorp.example.com',
+      website: 'https://crescentfintech.com.bd',
+      officialEmail: 'hr@crescentfintech.com.bd',
       allowsDirectOutreach: false,
       recruitmentEmail: null,
     },
@@ -419,10 +419,10 @@ export async function createTestHarness(initialNow = new Date('2026-12-07T10:00:
       userId: 10,
       organizationName: 'FinBridge Analytics',
       industry: 'FinTech',
-      website: 'https://finbridge.example.com',
-      officialEmail: 'talent@finbridge.example.com',
+      website: 'https://finbridge.com.bd',
+      officialEmail: 'talent@finbridge.com.bd',
       allowsDirectOutreach: false,
-      recruitmentEmail: 'secret-hr@finbridge.example.com',
+      recruitmentEmail: 'secret-hr@finbridge.com.bd',
     },
   });
 
@@ -461,15 +461,15 @@ export async function createTestHarness(initialNow = new Date('2026-12-07T10:00:
     supervisors: [
       {
         userId: 2,
-        fullName: 'Test Faculty',
-        email: 'faculty.demo@ewubd.edu',
+        fullName: 'Dr. Mahmudul Hasan',
+        email: 'mahmudul.hasan@ewubd.edu',
         designation: 'Assistant Professor',
         departmentName: 'Computer Science and Engineering',
       },
       {
         userId: 3,
-        fullName: 'Test Researcher PI',
-        email: 'researcher.demo@ewubd.edu',
+        fullName: 'Prof. Farhana Rahman',
+        email: 'farhana.rahman@ewubd.edu',
         designation: 'Professor',
         departmentName: 'Computer Science and Engineering',
       },

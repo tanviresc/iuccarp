@@ -32,7 +32,7 @@ describe('FR-03 & FR-04: Idea Board, Faculty Advice, and Originality Check', () 
     await facultyAgent
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'faculty.demo@ewubd.edu', password: TEST_PASSWORD });
+      .send({ email: 'mahmudul.hasan@ewubd.edu', password: TEST_PASSWORD });
 
     const adviceRes = await facultyAgent
       .post(`/api/v1/capstone/ideas/${ideaId}/advice`)

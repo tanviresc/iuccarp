@@ -17,7 +17,7 @@ describe('UI Redesign APIs: Archive Stars/Comments, Career Screening & Role Feed
     await faculty
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'faculty.demo@ewubd.edu', password: TEST_PASSWORD });
+      .send({ email: 'mahmudul.hasan@ewubd.edu', password: TEST_PASSWORD });
 
     const admin = request.agent(app);
     await admin
@@ -29,7 +29,7 @@ describe('UI Redesign APIs: Archive Stars/Comments, Career Screening & Role Feed
     await alumni
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'alumni.demo@example.com', password: TEST_PASSWORD });
+      .send({ email: 'tariq.mahmud@outlook.com', password: TEST_PASSWORD });
 
     // Alumni cannot view archive and therefore cannot comment/star
     expect((await alumni.post('/api/v1/capstone/archive/1/star').set('X-Requested-With', 'XMLHttpRequest')).status).toBe(403);
@@ -113,7 +113,7 @@ describe('UI Redesign APIs: Archive Stars/Comments, Career Screening & Role Feed
     await employer
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'hr@demotech.example.com', password: TEST_PASSWORD });
+      .send({ email: 'hr@synapseit.com.bd', password: TEST_PASSWORD });
 
     const admin = request.agent(app);
     await admin
@@ -211,7 +211,7 @@ describe('UI Redesign APIs: Archive Stars/Comments, Career Screening & Role Feed
     await employer
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'hr@demotech.example.com', password: TEST_PASSWORD });
+      .send({ email: 'hr@synapseit.com.bd', password: TEST_PASSWORD });
 
     const admin = request.agent(app);
     await admin

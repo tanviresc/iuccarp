@@ -52,7 +52,7 @@ describe('FR-05, FR-19 & DR-06: Proposal Drafts, Server-Time Deadline, and Super
     await otherFacultyAgent
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'researcher.demo@ewubd.edu', password: TEST_PASSWORD });
+      .send({ email: 'farhana.rahman@ewubd.edu', password: TEST_PASSWORD });
     const deniedDecision = await otherFacultyAgent
       .post(`/api/v1/capstone/proposals/${proposalId}/decision`)
       .set('X-Requested-With', 'XMLHttpRequest')
@@ -65,7 +65,7 @@ describe('FR-05, FR-19 & DR-06: Proposal Drafts, Server-Time Deadline, and Super
     await chosenFacultyAgent
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'faculty.demo@ewubd.edu', password: TEST_PASSWORD });
+      .send({ email: 'mahmudul.hasan@ewubd.edu', password: TEST_PASSWORD });
 
     const beforeEmails = emailLogs.length;
     const revRes = await chosenFacultyAgent

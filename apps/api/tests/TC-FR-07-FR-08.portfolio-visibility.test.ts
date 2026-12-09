@@ -125,19 +125,19 @@ describe('FR-07, FR-08, NFR-07 & NFR-16: Digital Portfolio, CV Upload & Visibili
     await faculty
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'faculty.demo@ewubd.edu', password: TEST_PASSWORD });
+      .send({ email: 'mahmudul.hasan@ewubd.edu', password: TEST_PASSWORD });
 
     const employer = request.agent(app);
     await employer
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'hr@demotech.example.com', password: TEST_PASSWORD });
+      .send({ email: 'hr@synapseit.com.bd', password: TEST_PASSWORD });
 
     const alumni = request.agent(app);
     await alumni
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'alumni.demo@example.com', password: TEST_PASSWORD });
+      .send({ email: 'tariq.mahmud@outlook.com', password: TEST_PASSWORD });
 
     const admin = request.agent(app);
     await admin

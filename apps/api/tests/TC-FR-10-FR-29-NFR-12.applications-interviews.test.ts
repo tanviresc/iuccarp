@@ -12,7 +12,7 @@ describe('FR-10, FR-29, NFR-12 & DR-06: Applications, Interviews, Status Notific
     await empA
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'hr@demotech.example.com', password: TEST_PASSWORD });
+      .send({ email: 'hr@synapseit.com.bd', password: TEST_PASSWORD });
 
     const admin = request.agent(app);
     await admin
@@ -111,13 +111,13 @@ describe('FR-10, FR-29, NFR-12 & DR-06: Applications, Interviews, Status Notific
     await empA
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'hr@demotech.example.com', password: TEST_PASSWORD });
+      .send({ email: 'hr@synapseit.com.bd', password: TEST_PASSWORD });
 
     const empB = request.agent(app);
     await empB
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'talent@finbridge.example.com', password: TEST_PASSWORD });
+      .send({ email: 'talent@finbridge.com.bd', password: TEST_PASSWORD });
 
     const admin = request.agent(app);
     await admin
@@ -200,7 +200,7 @@ describe('FR-10, FR-29, NFR-12 & DR-06: Applications, Interviews, Status Notific
       .send({
         scheduledAt: new Date(nowProvider().getTime() + 3 * 86_400_000).toISOString(),
         mode: 'online',
-        locationOrLink: 'https://meet.example.com/demotech-1',
+        locationOrLink: 'https://meet.synapseit.com.bd/interview-1',
         notes: 'Bring your portfolio slides',
       });
     expect(ivRes.status).toBe(201);
@@ -217,7 +217,7 @@ describe('FR-10, FR-29, NFR-12 & DR-06: Applications, Interviews, Status Notific
     expect(myApps.body.items[0].status).toBe('offered');
     expect(myApps.body.items[0].interviews).toHaveLength(1);
     expect(myApps.body.items[0].interviews[0].locationOrLink).toBe(
-      'https://meet.example.com/demotech-1'
+      'https://meet.synapseit.com.bd/interview-1'
     );
 
     const studentNotifs = await notificationService.listForUser(1, 15);

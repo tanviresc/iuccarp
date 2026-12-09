@@ -48,7 +48,7 @@ describe('FR-26 & FR-38: Alumni Mentorship/Referral Requests and Community Feed'
     await otherAlum
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'alumni.founder@example.com', password: TEST_PASSWORD });
+      .send({ email: 'nadia.rahman@bengalcloud.com.bd', password: TEST_PASSWORD });
     expect(
       (
         await otherAlum
@@ -63,7 +63,7 @@ describe('FR-26 & FR-38: Alumni Mentorship/Referral Requests and Community Feed'
     await alum4
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'alumni.demo@example.com', password: TEST_PASSWORD });
+      .send({ email: 'tariq.mahmud@outlook.com', password: TEST_PASSWORD });
 
     const inbox = await alum4.get('/api/v1/alumni/mentorship');
     expect(inbox.status).toBe(200);
@@ -93,7 +93,7 @@ describe('FR-26 & FR-38: Alumni Mentorship/Referral Requests and Community Feed'
     await alum
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'alumni.demo@example.com', password: TEST_PASSWORD });
+      .send({ email: 'tariq.mahmud@outlook.com', password: TEST_PASSWORD });
 
     const post1 = await alum
       .post('/api/v1/alumni/feed')
@@ -125,7 +125,7 @@ describe('FR-26 & FR-38: Alumni Mentorship/Referral Requests and Community Feed'
     expect(feedRes.status).toBe(200);
     expect(feedRes.body.items).toHaveLength(1);
     expect(feedRes.body.items[0].title).toBe('Graduate Trainee Software Role Open');
-    expect(JSON.stringify(feedRes.body)).not.toContain('alumni.demo@example.com');
+    expect(JSON.stringify(feedRes.body)).not.toContain('tariq.mahmud@outlook.com');
     expect(JSON.stringify(feedRes.body)).not.toContain('+8801700000000');
   });
 });

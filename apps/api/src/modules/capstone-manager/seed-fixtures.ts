@@ -48,7 +48,7 @@ export const SEED_ARCHIVED_PROJECTS: SeedArchivedProjectFixture[] = [
     reportUrl: 'https://example.com/reports/capstone-01.pdf',
     githubUrl: 'https://github.com/example/dhaka-traffic-gnn',
     technologies: ['Python', 'TensorFlow'],
-    supervisorEmail: 'researcher.demo@ewubd.edu',
+    supervisorEmail: 'farhana.rahman@ewubd.edu',
   },
   {
     title: 'Automated Bangla Handwritten Prescription OCR and Medicine Matcher',
@@ -63,7 +63,7 @@ export const SEED_ARCHIVED_PROJECTS: SeedArchivedProjectFixture[] = [
     reportUrl: 'https://example.com/reports/capstone-02.pdf',
     githubUrl: 'https://github.com/example/bangla-rx-ocr',
     technologies: ['Python', 'PyTorch', 'React'],
-    supervisorEmail: 'researcher.demo@ewubd.edu',
+    supervisorEmail: 'farhana.rahman@ewubd.edu',
   },
   {
     title: 'Campus Energy Microgrid Fault Detection with Edge IoT Nodes',
@@ -78,7 +78,7 @@ export const SEED_ARCHIVED_PROJECTS: SeedArchivedProjectFixture[] = [
     reportUrl: 'https://example.com/reports/capstone-03.pdf',
     githubUrl: 'https://github.com/example/campus-microgrid-iot',
     technologies: ['Node.js', 'MySQL'],
-    supervisorEmail: 'faculty.demo@ewubd.edu',
+    supervisorEmail: 'mahmudul.hasan@ewubd.edu',
   },
   {
     title: 'Microservice API Contract Drift Detector for CI/CD Pipelines',
@@ -93,7 +93,7 @@ export const SEED_ARCHIVED_PROJECTS: SeedArchivedProjectFixture[] = [
     reportUrl: 'https://example.com/reports/capstone-04.pdf',
     githubUrl: 'https://github.com/example/api-contract-drift',
     technologies: ['TypeScript', 'Node.js', 'React', 'Docker'],
-    supervisorEmail: 'faculty.demo@ewubd.edu',
+    supervisorEmail: 'mahmudul.hasan@ewubd.edu',
   },
   {
     title: 'Phishing URL and Homograph Domain Scanner for University Mailboxes',
@@ -108,7 +108,7 @@ export const SEED_ARCHIVED_PROJECTS: SeedArchivedProjectFixture[] = [
     reportUrl: 'https://example.com/reports/capstone-05.pdf',
     githubUrl: 'https://github.com/example/campus-phish-guard',
     technologies: ['Python', 'React', 'PostgreSQL'],
-    supervisorEmail: 'researcher.demo@ewubd.edu',
+    supervisorEmail: 'farhana.rahman@ewubd.edu',
   },
   {
     title: 'Rice Leaf Disease Triage App for Rural Farmers with Offline Inference',
@@ -123,7 +123,7 @@ export const SEED_ARCHIVED_PROJECTS: SeedArchivedProjectFixture[] = [
     reportUrl: 'https://example.com/reports/capstone-06.pdf',
     githubUrl: 'https://github.com/example/rice-leaf-tflite',
     technologies: ['Flutter', 'TensorFlow', 'Python'],
-    supervisorEmail: 'researcher.demo@ewubd.edu',
+    supervisorEmail: 'farhana.rahman@ewubd.edu',
   },
   {
     title: 'Software-Defined Campus SDN Load Balancer for Lab Exam Peaks',
@@ -138,7 +138,7 @@ export const SEED_ARCHIVED_PROJECTS: SeedArchivedProjectFixture[] = [
     reportUrl: 'https://example.com/reports/capstone-07.pdf',
     githubUrl: 'https://github.com/example/sdn-exam-balancer',
     technologies: ['Python', 'Docker'],
-    supervisorEmail: 'faculty.demo@ewubd.edu',
+    supervisorEmail: 'mahmudul.hasan@ewubd.edu',
   },
   {
     title: 'Student Dropout Early-Warning Dashboard Using LMS Engagement Signals',
@@ -153,7 +153,7 @@ export const SEED_ARCHIVED_PROJECTS: SeedArchivedProjectFixture[] = [
     reportUrl: 'https://example.com/reports/capstone-08.pdf',
     githubUrl: 'https://github.com/example/student-early-warning',
     technologies: ['Python', 'React', 'MySQL'],
-    supervisorEmail: 'researcher.demo@ewubd.edu',
+    supervisorEmail: 'farhana.rahman@ewubd.edu',
   },
   {
     title: 'Zero-Trust Role-Based Document Vault for Academic Committees',
@@ -168,7 +168,7 @@ export const SEED_ARCHIVED_PROJECTS: SeedArchivedProjectFixture[] = [
     reportUrl: 'https://example.com/reports/capstone-09.pdf',
     githubUrl: 'https://github.com/example/committee-doc-vault',
     technologies: ['TypeScript', 'Node.js', 'React', 'MySQL'],
-    supervisorEmail: 'faculty.demo@ewubd.edu',
+    supervisorEmail: 'mahmudul.hasan@ewubd.edu',
   },
   {
     title: 'Automated Unit Test Generation Assistant for TypeScript Express APIs',
@@ -183,7 +183,7 @@ export const SEED_ARCHIVED_PROJECTS: SeedArchivedProjectFixture[] = [
     reportUrl: 'https://example.com/reports/capstone-10.pdf',
     githubUrl: 'https://github.com/example/express-test-synth',
     technologies: ['TypeScript', 'Node.js'],
-    supervisorEmail: 'faculty.demo@ewubd.edu',
+    supervisorEmail: 'mahmudul.hasan@ewubd.edu',
   },
   {
     title: 'Air Quality Index Forecasting Across Dhaka Stations with LSTM Ensembles',
@@ -198,7 +198,7 @@ export const SEED_ARCHIVED_PROJECTS: SeedArchivedProjectFixture[] = [
     reportUrl: 'https://example.com/reports/capstone-11.pdf',
     githubUrl: 'https://github.com/example/dhaka-aqi-lstm',
     technologies: ['Python', 'PyTorch', 'PostgreSQL'],
-    supervisorEmail: 'researcher.demo@ewubd.edu',
+    supervisorEmail: 'farhana.rahman@ewubd.edu',
   },
   {
     title: 'Accessible Bangla Screen-Reader Friendly University Timetable Builder',
@@ -213,7 +213,7 @@ export const SEED_ARCHIVED_PROJECTS: SeedArchivedProjectFixture[] = [
     reportUrl: 'https://example.com/reports/capstone-12.pdf',
     githubUrl: 'https://github.com/example/wcag-timetable-ewu',
     technologies: ['React', 'TypeScript', 'MySQL'],
-    supervisorEmail: 'faculty.demo@ewubd.edu',
+    supervisorEmail: 'mahmudul.hasan@ewubd.edu',
   },
   {
     title: 'Container Image Vulnerability & SBOM Gate for Student Cloud Projects',
@@ -228,7 +228,7 @@ export const SEED_ARCHIVED_PROJECTS: SeedArchivedProjectFixture[] = [
     reportUrl: 'https://example.com/reports/capstone-13.pdf',
     githubUrl: 'https://github.com/example/sbom-gate',
     technologies: ['Docker', 'Node.js', 'TypeScript', 'PostgreSQL'],
-    supervisorEmail: 'faculty.demo@ewubd.edu',
+    supervisorEmail: 'mahmudul.hasan@ewubd.edu',
   },
   {
     title: 'Low-Bandwidth WebRTC Classroom Whiteboard for Rural Remote Tutoring',
@@ -243,7 +243,7 @@ export const SEED_ARCHIVED_PROJECTS: SeedArchivedProjectFixture[] = [
     reportUrl: 'https://example.com/reports/capstone-14.pdf',
     githubUrl: 'https://github.com/example/lowbw-whiteboard',
     technologies: ['TypeScript', 'React', 'Node.js'],
-    supervisorEmail: 'faculty.demo@ewubd.edu',
+    supervisorEmail: 'mahmudul.hasan@ewubd.edu',
   },
   {
     title: 'Bangla-English Bilingual Academic Plagiarism & Citation Helper',
@@ -258,6 +258,6 @@ export const SEED_ARCHIVED_PROJECTS: SeedArchivedProjectFixture[] = [
     reportUrl: 'https://example.com/reports/capstone-15.pdf',
     githubUrl: 'https://github.com/example/bilingual-citation-helper',
     technologies: ['Python', 'React', 'Node.js', 'MySQL'],
-    supervisorEmail: 'researcher.demo@ewubd.edu',
+    supervisorEmail: 'farhana.rahman@ewubd.edu',
   },
 ];

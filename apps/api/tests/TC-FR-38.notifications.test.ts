@@ -28,7 +28,7 @@ describe('FR-38: Multi-channel notifications in English and Bangla with console 
       eventType: 'ACCOUNT_VERIFICATION',
       channels: ['in_app', 'email'],
       language: 'bn',
-      vars: { name: 'Demo Student', status: 'সক্রিয়' },
+      vars: { name: 'Arafat Hossain', status: 'সক্রিয়' },
     });
 
     expect(bnSent).toHaveLength(2);

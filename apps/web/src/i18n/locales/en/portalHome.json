@@ -62,9 +62,9 @@
   "guideTitle": "Getting Started in Your Role",
   "heroImageAlt": "East West University IUCCARP Portal Overview",
   "heroImageCaption": "Unified Capstone, Career, Alumni & Research Workspace",
-  "portalHighlightsTitle": "Portal Highlights — Sample Previews",
-  "portalHighlightsSubtitle": "Preview snapshots across all four EWU portal areas (sample showcase data).",
-  "previewBadge": "Sample Preview",
+  "portalHighlightsTitle": "Portal Highlights",
+  "portalHighlightsSubtitle": "Live snapshots across all four EWU portal areas.",
+  "previewBadge": "Featured",
   "areaPreviews": [
     {
       "key": "capstone",
@@ -81,7 +81,7 @@
       "title": "Career & Verified Internships",
       "summary": "Digital portfolio & CV builder with granular visibility controls and Career Office-approved postings.",
       "items": [
-        "Junior Full-Stack Engineer · DemoTech (Remote / Paid)",
+        "Junior Full-Stack Engineer · Synapse IT Solutions (Remote / Paid)",
         "Data Analyst Intern · FinCorp Dhaka (3 Months)",
         "Portfolio Visibility: Private / Portal Users / Employers"
       ]

@@ -165,7 +165,7 @@ export function ProjectRecordPage() {
                     <div className="flex gap-2">
                       <Input
                         type="url"
-                        placeholder="https://github.com/... or demo link"
+                        placeholder="https://github.com/... or live project URL"
                         value={demoUrls[m.milestoneId] ?? m.demoUrl ?? ''}
                         onChange={(e) =>
                           setDemoUrls((prev) => ({ ...prev, [m.milestoneId]: e.target.value }))
@@ -209,7 +209,7 @@ export function ProjectRecordPage() {
 
                 {m.demoUrl && (
                   <p className="text-xs">
-                    <strong>Demo URL:</strong>{' '}
+                    <strong>Live Project URL:</strong>{' '}
                     <a
                       href={m.demoUrl}
                       target="_blank"

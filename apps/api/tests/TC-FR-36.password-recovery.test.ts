@@ -60,7 +60,7 @@ describe('FR-36: Password recovery via email link/code or 1-minute mobile OTP', 
     await request(app)
       .post('/api/v1/accounts/password-recovery/request')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'faculty.demo@ewubd.edu', channel: 'sms' });
+      .send({ email: 'mahmudul.hasan@ewubd.edu', channel: 'sms' });
     const expiredOtp = extractLatestCode(smsLogs);
 
     // Advance 61 seconds -> OTP must be rejected
@@ -69,7 +69,7 @@ describe('FR-36: Password recovery via email link/code or 1-minute mobile OTP', 
       .post('/api/v1/accounts/password-recovery/confirm')
       .set('X-Requested-With', 'XMLHttpRequest')
       .send({
-        email: 'faculty.demo@ewubd.edu',
+        email: 'mahmudul.hasan@ewubd.edu',
         channel: 'sms',
         code: expiredOtp,
         newPassword: 'ResetPassword123!',
@@ -81,7 +81,7 @@ describe('FR-36: Password recovery via email link/code or 1-minute mobile OTP', 
     await request(app)
       .post('/api/v1/accounts/password-recovery/request')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'faculty.demo@ewubd.edu', channel: 'sms' });
+      .send({ email: 'mahmudul.hasan@ewubd.edu', channel: 'sms' });
     const freshOtp = extractLatestCode(smsLogs);
 
     advanceTimeMs(45_000);
@@ -89,7 +89,7 @@ describe('FR-36: Password recovery via email link/code or 1-minute mobile OTP', 
       .post('/api/v1/accounts/password-recovery/confirm')
       .set('X-Requested-With', 'XMLHttpRequest')
       .send({
-        email: 'faculty.demo@ewubd.edu',
+        email: 'mahmudul.hasan@ewubd.edu',
         channel: 'sms',
         code: freshOtp,
         newPassword: 'ResetPassword123!',

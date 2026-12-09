@@ -38,7 +38,7 @@ describe('FR-01 & FR-02: Capstone Archive Search and Faculty Topics', () => {
     await alumniAgent
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'alumni.demo@example.com', password: TEST_PASSWORD });
+      .send({ email: 'tariq.mahmud@outlook.com', password: TEST_PASSWORD });
     expect((await alumniAgent.get('/api/v1/capstone/archive')).status).toBe(403);
   });
 
@@ -49,7 +49,7 @@ describe('FR-01 & FR-02: Capstone Archive Search and Faculty Topics', () => {
     await facultyAgent
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'faculty.demo@ewubd.edu', password: TEST_PASSWORD });
+      .send({ email: 'mahmudul.hasan@ewubd.edu', password: TEST_PASSWORD });
 
     const createTopicRes = await facultyAgent
       .post('/api/v1/capstone/topics')

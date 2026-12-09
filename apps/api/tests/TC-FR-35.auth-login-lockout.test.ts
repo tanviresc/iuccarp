@@ -80,7 +80,7 @@ describe('FR-35: Login, 5-attempt 15-minute lockout, sliding timeout, and pendin
     const loginRes = await agent
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'faculty.demo@ewubd.edu', password: TEST_PASSWORD });
+      .send({ email: 'mahmudul.hasan@ewubd.edu', password: TEST_PASSWORD });
     expect(loginRes.status).toBe(200);
 
     // Advance 28 minutes (2 minutes before expiry) and extend via keep-alive
@@ -108,7 +108,7 @@ describe('FR-35: Login, 5-attempt 15-minute lockout, sliding timeout, and pendin
     const loginRes = await agent
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'pending.hr@newcorp.example.com', password: TEST_PASSWORD });
+      .send({ email: 'hr@crescentfintech.com.bd', password: TEST_PASSWORD });
     expect(loginRes.status).toBe(200);
     expect(loginRes.body.user.status).toBe('pending_admin');
 

@@ -21,9 +21,9 @@ describe('FR-33 & NFR-14: RBAC middleware, password hashing, and maintenance too
     const { app } = await createTestHarness();
     const nonAdminEmails = [
       '2024-3-60-001@std.ewubd.edu',
-      'faculty.demo@ewubd.edu',
-      'alumni.demo@example.com',
-      'hr@demotech.example.com',
+      'mahmudul.hasan@ewubd.edu',
+      'tariq.mahmud@outlook.com',
+      'hr@synapseit.com.bd',
     ];
 
     for (const email of nonAdminEmails) {
@@ -50,7 +50,7 @@ describe('FR-33 & NFR-14: RBAC middleware, password hashing, and maintenance too
     await regularAgent
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'faculty.demo@ewubd.edu', password: TEST_PASSWORD });
+      .send({ email: 'mahmudul.hasan@ewubd.edu', password: TEST_PASSWORD });
     const denied = await regularAgent.get('/api/v1/research/pi-check');
     expect(denied.status).toBe(403);
 
@@ -58,7 +58,7 @@ describe('FR-33 & NFR-14: RBAC middleware, password hashing, and maintenance too
     await piAgent
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'researcher.demo@ewubd.edu', password: TEST_PASSWORD });
+      .send({ email: 'farhana.rahman@ewubd.edu', password: TEST_PASSWORD });
     const allowed = await piAgent.get('/api/v1/research/pi-check');
     expect(allowed.status).toBe(200);
     expect(allowed.body.ok).toBe(true);

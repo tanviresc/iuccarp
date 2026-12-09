@@ -42,7 +42,7 @@ describe('FR-15, FR-27, FR-31 & NFR-03: Annual Meetup, Showcases & Parallel Slot
     await alumni
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'alumni.founder@example.com', password: TEST_PASSWORD });
+      .send({ email: 'nadia.rahman@bengalcloud.com.bd', password: TEST_PASSWORD });
 
     const scRes = await alumni
       .post(`/api/v1/alumni/meetups/${meetupId}/showcases`)
@@ -116,7 +116,7 @@ describe('FR-15, FR-27, FR-31 & NFR-03: Annual Meetup, Showcases & Parallel Slot
     await alumni
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'alumni.demo@example.com', password: TEST_PASSWORD });
+      .send({ email: 'tariq.mahmud@outlook.com', password: TEST_PASSWORD });
     const scRes = await alumni
       .post(`/api/v1/alumni/meetups/${meetupRes.body.item.meetupId}/showcases`)
       .set('X-Requested-With', 'XMLHttpRequest')

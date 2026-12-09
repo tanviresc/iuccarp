@@ -32,7 +32,7 @@ describe('FR-32: Admin Summary Analytics Dashboard', () => {
     await pi
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'researcher.demo@ewubd.edu', password: TEST_PASSWORD });
+      .send({ email: 'farhana.rahman@ewubd.edu', password: TEST_PASSWORD });
     await pi
       .post('/api/v1/research/projects')
       .set('X-Requested-With', 'XMLHttpRequest')
@@ -55,7 +55,7 @@ describe('FR-32: Admin Summary Analytics Dashboard', () => {
     await emp
       .post('/api/v1/auth/login')
       .set('X-Requested-With', 'XMLHttpRequest')
-      .send({ email: 'hr@demotech.example.com', password: TEST_PASSWORD });
+      .send({ email: 'hr@synapseit.com.bd', password: TEST_PASSWORD });
     const internPost = await emp
       .post('/api/v1/career/postings')
       .set('X-Requested-With', 'XMLHttpRequest')
