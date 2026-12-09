@@ -1,5 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter } from 'react-router-dom';
+import { MotionConfig } from 'framer-motion';
+import { useEffect } from 'react';
+import { BrowserRouter, useLocation } from 'react-router-dom';
 import { AuthProvider } from '@/features/auth/AuthContext';
 import { ThemeProvider } from '@/lib/theme';
 import { AppRoutes } from '@/routes/AppRoutes';
@@ -12,16 +14,35 @@ const queryClient = new QueryClient({
   },
 });
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+    const main = document.getElementById('main-content');
+    if (main) {
+      main.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+      main.scrollTop = 0;
+    }
+  }, [pathname]);
+
+  return null;
+}
+
 export function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <BrowserRouter>
-          <AuthProvider>
-            <AppRoutes />
-          </AuthProvider>
-        </BrowserRouter>
-      </ThemeProvider>
-    </QueryClientProvider>
+    <MotionConfig reducedMotion="user">
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <BrowserRouter>
+            <ScrollToTop />
+            <AuthProvider>
+              <AppRoutes />
+            </AuthProvider>
+          </BrowserRouter>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </MotionConfig>
   );
 }

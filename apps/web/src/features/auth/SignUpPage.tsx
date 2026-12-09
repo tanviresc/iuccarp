@@ -5,8 +5,9 @@ import {
   isValidStudentEmail,
   type DepartmentDto,
 } from '@iuccarp/shared';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AuthSplitLayout } from '@/components/layout/AuthSplitLayout';
@@ -70,6 +71,15 @@ export function SignUpPage() {
     queryKey: ['lookups', 'departments'],
     queryFn: () => apiFetch<{ items: DepartmentDto[] }>('/api/v1/lookups/departments'),
   });
+
+  useEffect(() => {
+    const items = deptQuery.data?.items;
+    const first = items?.[0];
+    if (!first || !items) return;
+    if (!items.some((d) => String(d.departmentId) === departmentId)) {
+      setDepartmentId(String(first.departmentId));
+    }
+  }, [deptQuery.data?.items, departmentId]);
 
   const handleNextStep = () => {
     setErrorMsg(null);
@@ -217,8 +227,16 @@ export function SignUpPage() {
             </div>
           )}
 
-          {step === 1 ? (
-            <>
+          <AnimatePresence mode="wait">
+            {step === 1 ? (
+              <motion.div
+                key="signup-step-1"
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 12 }}
+                transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
+                className="space-y-4"
+              >
               <div className="space-y-1.5">
                 <Label htmlFor="fullName">Full name</Label>
                 <Input
@@ -294,9 +312,16 @@ export function SignUpPage() {
                 Continue to Step 2
                 <ArrowRight className="h-4 w-4" />
               </Button>
-            </>
-          ) : (
-            <>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="signup-step-2"
+                initial={{ opacity: 0, x: 12 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -12 }}
+                transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
+                className="space-y-4"
+              >
               {(role === 'student' || role === 'faculty') && (
                 <div className="space-y-1.5">
                   <Label htmlFor="departmentId">Department</Label>
@@ -304,13 +329,18 @@ export function SignUpPage() {
                     id="departmentId"
                     value={departmentId}
                     onChange={(e) => setDepartmentId(e.target.value)}
-                    className="flex h-11 w-full rounded-xl border border-input bg-card px-3 text-sm"
+                    disabled={deptQuery.isLoading}
+                    className="flex h-11 w-full rounded-xl border border-input bg-card px-3 text-sm text-foreground"
                   >
-                    {(deptQuery.data?.items ?? []).map((d) => (
-                      <option key={d.departmentId} value={d.departmentId}>
-                        {d.code} — {d.name}
-                      </option>
-                    ))}
+                    {deptQuery.isLoading ? (
+                      <option value="">Loading departments...</option>
+                    ) : (
+                      (deptQuery.data?.items ?? []).map((d) => (
+                        <option key={d.departmentId} value={d.departmentId}>
+                          {d.code} — {d.name}
+                        </option>
+                      ))
+                    )}
                   </select>
                 </div>
               )}
@@ -492,8 +522,9 @@ export function SignUpPage() {
                   {submitting ? 'Creating account...' : 'Create account'}
                 </Button>
               </div>
-            </>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </form>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-xs text-muted-foreground">

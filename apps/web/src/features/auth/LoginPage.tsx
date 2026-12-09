@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, type LoginInput } from '@iuccarp/shared';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -156,23 +157,33 @@ export function LoginPage() {
               className={`h-4 w-4 transition-transform ${showDemo ? 'rotate-180' : ''}`}
             />
           </button>
-          {showDemo && (
-            <div className="grid gap-2 border-t p-3 sm:grid-cols-2">
-              {DEMO_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.email}
-                  type="button"
-                  onClick={() => fillDemo(acc.email)}
-                  className="flex flex-col items-start rounded-xl border bg-background/70 px-3 py-2 text-left transition-colors hover:bg-accent"
-                >
-                  <span className="text-xs font-semibold text-foreground">{acc.role}</span>
-                  <span className="w-full truncate text-[11px] text-muted-foreground">
-                    {acc.email}
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
+          <AnimatePresence initial={false}>
+            {showDemo && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
+                className="overflow-hidden"
+              >
+                <div className="grid gap-2 border-t p-3 sm:grid-cols-2">
+                  {DEMO_ACCOUNTS.map((acc) => (
+                    <button
+                      key={acc.email}
+                      type="button"
+                      onClick={() => fillDemo(acc.email)}
+                      className="flex flex-col items-start rounded-xl border bg-background/70 px-3 py-2 text-left transition-colors hover:bg-accent"
+                    >
+                      <span className="text-xs font-semibold text-foreground">{acc.role}</span>
+                      <span className="w-full truncate text-[11px] text-muted-foreground">
+                        {acc.email}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </AuthSplitLayout>

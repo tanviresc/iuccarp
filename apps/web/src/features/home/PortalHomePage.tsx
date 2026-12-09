@@ -150,8 +150,8 @@ export function PortalHomePage() {
               variant={idx === 0 ? 'default' : 'outline'}
               className={
                 idx === 0
-                  ? 'rounded-full bg-white text-[#000055] hover:bg-indigo-50'
-                  : 'rounded-full border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white'
+                  ? 'rounded-full bg-[#FACC15] font-bold text-[#000055] hover:bg-[#eab308]'
+                  : 'rounded-full border-[#FACC15]/45 bg-[#FACC15]/10 text-white hover:bg-[#FACC15]/20 hover:text-[#FACC15]'
               }
             >
               {act.label}

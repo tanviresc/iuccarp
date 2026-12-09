@@ -1,10 +1,32 @@
-import { ArrowRight, GraduationCap, Moon, Sun } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowLeft, ArrowRight, GraduationCap, Moon, ShieldCheck, Sun } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { AreaCoverImage } from '@/components/ui/AreaCoverImage';
+import { AmbientHeroCanvas } from '@/components/ui/MotionPrimitives';
 import { Button } from '@/components/ui/button';
-import { AREA_CATALOG } from '@/features/home/areaCatalog';
 import { useTheme } from '@/lib/theme';
+
+const COLLAGE_CARDS = [
+  {
+    area: 'capstone' as const,
+    label: 'Capstone Archive',
+    to: '/areas/capstone',
+    className: '-rotate-3 translate-y-2 z-10',
+  },
+  {
+    area: 'career' as const,
+    label: 'Career & Screening',
+    to: '/areas/career',
+    className: 'rotate-2 -translate-y-1 z-20',
+  },
+  {
+    area: 'alumni' as const,
+    label: 'Alumni Mentorship',
+    to: '/areas/alumni',
+    className: '-rotate-1 z-30',
+  },
+];
 
 export function AuthSplitLayout({
   headline = 'One verified EWU network for projects, careers, mentors, and research.',
@@ -18,92 +40,126 @@ export function AuthSplitLayout({
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <div className="grid min-h-screen bg-background lg:grid-cols-2">
-      {/* Left Instagram-style Visual Showcase Panel (#000055) */}
-      <aside className="brand-navy-hero relative hidden flex-col justify-between border-r border-white/10 p-10 text-white lg:flex">
+    <div className="grid min-h-screen w-full bg-background lg:grid-cols-2">
+      {/* Standalone Left Visual Story Column — Instagram-style showcase */}
+      <AmbientHeroCanvas className="hidden min-h-screen flex-col justify-between border-r border-white/10 p-10 xl:p-14 lg:flex">
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#000055]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FACC15] text-[#000055] shadow-md">
               <GraduationCap className="h-5 w-5" />
             </span>
-            <span className="text-lg font-extrabold italic tracking-tight text-white">
+            <span className="font-display text-xl font-bold tracking-tight text-white">
               EWU IUCCARP
             </span>
           </Link>
-          <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-indigo-100">
-            East West University
+
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-medium text-indigo-100">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#FACC15]" />
+            Verified Campus Auth
           </span>
         </div>
 
-        <div className="my-auto space-y-8 py-8">
-          <div className="max-w-lg space-y-3">
-            <h2 className="text-3xl font-extrabold tracking-tight leading-tight text-white xl:text-4xl">
+        {/* Visual Editorial Story + Instagram-style Angled Clickable Stack */}
+        <div className="my-auto space-y-10 py-10">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: [0.4, 0, 0.2, 1] }}
+            className="max-w-lg space-y-3"
+          >
+            <h2 className="font-display text-3xl font-bold tracking-tight leading-[1.08] text-white xl:text-4xl">
               {headline}
             </h2>
             <p className="text-sm leading-relaxed text-indigo-100/80 xl:text-base">{subcopy}</p>
-          </div>
+          </motion.div>
 
-          {/* 4 Clickable Area Preview Cards (never decorative/non-clickable) */}
-          <div className="grid grid-cols-2 gap-4">
-            {AREA_CATALOG.map((area) => (
-              <Link
-                key={area.slug}
-                to={`/areas/${area.slug}`}
-                className="group relative overflow-hidden rounded-2xl border border-white/15 bg-[#000055]/60 transition-colors hover:border-white/45"
+          <div className="grid grid-cols-3 gap-4 pt-2">
+            {COLLAGE_CARDS.map((card, i) => (
+              <motion.div
+                key={card.area}
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: 0.1 + i * 0.08, ease: [0.4, 0, 0.2, 1] }}
+                whileHover={{ y: -8, rotate: 0, scale: 1.03 }}
+                className={card.className}
               >
-                <div className="relative h-28 overflow-hidden">
-                  <AreaCoverImage
-                    area={area.slug}
-                    alt={area.title}
-                    className="transition-transform duration-300 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#000055]/95 via-[#000055]/35 to-transparent" />
-                </div>
-                <div className="flex items-center justify-between px-3.5 py-2.5">
-                  <span className="truncate text-xs font-semibold text-white">{area.title}</span>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-indigo-200 transition-transform group-hover:translate-x-0.5" />
-                </div>
-              </Link>
+                <Link
+                  to={card.to}
+                  className="group block overflow-hidden rounded-2xl border border-white/20 bg-[#0D0E2B] shadow-2xl transition-colors hover:border-[#FACC15]"
+                >
+                  <div className="relative h-44 overflow-hidden">
+                    <AreaCoverImage
+                      area={card.area}
+                      alt={card.label}
+                      className="transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#000055] via-[#000055]/30 to-transparent" />
+                  </div>
+                  <div className="flex items-center justify-between px-3.5 py-3">
+                    <span className="truncate text-xs font-semibold text-white">{card.label}</span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#FACC15] transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                </Link>
+              </motion.div>
             ))}
           </div>
         </div>
 
-        <div className="flex items-center justify-between text-xs text-indigo-200/75">
-          <span>Verified @std.ewubd.edu, Faculty, Alumni &amp; Employers</span>
-          <Link to="/areas/capstone" className="font-medium text-white hover:underline">
-            Explore Platform Areas →
+        <div className="flex items-center justify-between border-t border-white/10 pt-5 text-xs text-indigo-200/75">
+          <span>East West University · @std.ewubd.edu &amp; @ewubd.edu</span>
+          <Link to="/" className="font-semibold text-[#FACC15] hover:underline">
+            Return to Home →
           </Link>
         </div>
-      </aside>
+      </AmbientHeroCanvas>
 
-      {/* Right Focused Form Column */}
-      <div className="flex flex-col">
-        <header className="flex h-16 items-center justify-between border-b px-4 sm:px-8 lg:border-b-0">
+      {/* Full-Height Focused Auth Form Column (No starting-page navbar or clutter) */}
+      <div className="relative flex min-h-screen flex-col justify-between bg-gradient-to-br from-[#FFFDF2] via-[#FEFCE8] to-[#F0F9FF] px-4 py-6 dark:bg-none dark:bg-background sm:px-10">
+        <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2 lg:hidden">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#000055] text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#000055] text-[#FACC15]">
               <GraduationCap className="h-4 w-4" />
             </span>
-            <span className="text-base font-extrabold italic tracking-tight">EWU IUCCARP</span>
+            <span className="font-display text-base font-bold tracking-tight">EWU IUCCARP</span>
           </Link>
+
           <div className="ml-auto flex items-center gap-2">
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              className="rounded-full text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              <Link to="/">
+                <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
+                Home
+              </Link>
+            </Button>
             <Button
               type="button"
               variant="ghost"
               size="icon"
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="rounded-full"
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/">Back to home</Link>
-            </Button>
           </div>
-        </header>
+        </div>
 
-        <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-8 sm:px-6">
+        <motion.main
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+          className="mx-auto my-auto flex w-full max-w-md flex-col py-8"
+        >
           {children}
-        </main>
+        </motion.main>
+
+        <p className="text-center text-xs text-muted-foreground lg:text-left">
+          Protected by session lockouts, encrypted mobile numbers, and role-based verification.
+        </p>
       </div>
     </div>
   );

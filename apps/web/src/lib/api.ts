@@ -13,6 +13,46 @@ export class ApiError extends Error {
   }
 }
 
+function safeParseJson(text: string): Record<string, unknown> | null {
+  if (!text) return {};
+  try {
+    const data = JSON.parse(text) as unknown;
+    return typeof data === 'object' && data !== null ? (data as Record<string, unknown>) : {};
+  } catch {
+    return null;
+  }
+}
+
+async function handleApiResponse<T>(response: Response): Promise<T> {
+  const text = await response.text();
+  const parsed = safeParseJson(text);
+
+  if (parsed === null) {
+    throw new ApiError(
+      response.status || 500,
+      'INTERNAL_ERROR',
+      response.status >= 500
+        ? 'API server returned an unexpected response. Make sure the backend server and database are running.'
+        : response.statusText || 'Unexpected response format'
+    );
+  }
+
+  if (!response.ok) {
+    throw new ApiError(
+      response.status,
+      typeof parsed.code === 'string' ? parsed.code : 'INTERNAL_ERROR',
+      typeof parsed.message === 'string'
+        ? parsed.message
+        : response.statusText || 'Request failed',
+      typeof parsed.details === 'object' && parsed.details !== null
+        ? (parsed.details as Record<string, unknown>)
+        : undefined
+    );
+  }
+
+  return parsed as T;
+}
+
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set('X-Requested-With', 'XMLHttpRequest');
@@ -26,21 +66,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     headers,
   });
 
-  const text = await response.text();
-  const parsed = text ? (JSON.parse(text) as Record<string, unknown>) : {};
-
-  if (!response.ok) {
-    throw new ApiError(
-      response.status,
-      typeof parsed.code === 'string' ? parsed.code : 'INTERNAL_ERROR',
-      typeof parsed.message === 'string' ? parsed.message : response.statusText,
-      typeof parsed.details === 'object' && parsed.details !== null
-        ? (parsed.details as Record<string, unknown>)
-        : undefined
-    );
-  }
-
-  return parsed as T;
+  return handleApiResponse<T>(response);
 }
 
 export async function apiUploadFetch<T>(path: string, formData: FormData): Promise<T> {
@@ -53,19 +79,5 @@ export async function apiUploadFetch<T>(path: string, formData: FormData): Promi
     body: formData,
   });
 
-  const text = await response.text();
-  const parsed = text ? (JSON.parse(text) as Record<string, unknown>) : {};
-
-  if (!response.ok) {
-    throw new ApiError(
-      response.status,
-      typeof parsed.code === 'string' ? parsed.code : 'INTERNAL_ERROR',
-      typeof parsed.message === 'string' ? parsed.message : response.statusText,
-      typeof parsed.details === 'object' && parsed.details !== null
-        ? (parsed.details as Record<string, unknown>)
-        : undefined
-    );
-  }
-
-  return parsed as T;
+  return handleApiResponse<T>(response);
 }

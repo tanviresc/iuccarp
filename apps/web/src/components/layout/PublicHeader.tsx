@@ -1,56 +1,135 @@
-import { ArrowRight, GraduationCap, Moon, Sun } from 'lucide-react';
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  ArrowRight,
+  ChevronDown,
+  GraduationCap,
+  Menu,
+  Moon,
+  Sun,
+  X,
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { AreaCoverImage } from '@/components/ui/AreaCoverImage';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/features/auth/AuthContext';
 import type { PortalAreaKey } from '@/features/home/homeImages';
+import { useAutoHideNavbar } from '@/hooks/useAutoHideNavbar';
 import { useTheme } from '@/lib/theme';
 
 const NAV_AREAS: Array<{
   slug: PortalAreaKey;
   label: string;
   tagline: string;
-  links: Array<{ label: string; to: string }>;
+  exploreLinks: Array<{ label: string; desc: string; to: string }>;
+  actionLinks: Array<{ label: string; to: string }>;
 }> = [
   {
     slug: 'capstone',
     label: 'Capstone',
-    tagline: 'Archive, faculty topics, idea board, proposals, and supervision.',
-    links: [
+    tagline: 'Archive past EWU capstones, verify originality, and track team supervision.',
+    exploreLinks: [
+      {
+        label: 'Capstone Overview',
+        desc: 'How EWU teams pitch, draft, and archive work',
+        to: '/areas/capstone',
+      },
+      {
+        label: 'Browse Capstone Archive',
+        desc: 'Star projects, inspect limitations, and discuss',
+        to: '/login',
+      },
+      {
+        label: 'Pre-Proposal Idea Board',
+        desc: 'Test ideas early with faculty feedback',
+        to: '/login',
+      },
+    ],
+    actionLinks: [
       { label: 'Explore Capstone Hub', to: '/areas/capstone' },
-      { label: 'Browse Capstone Archive', to: '/login' },
-      { label: 'Submit Proposal', to: '/signup' },
+      { label: 'Sign in as Student', to: '/login' },
+      { label: 'Create Student Account', to: '/signup?role=student' },
     ],
   },
   {
     slug: 'career',
     label: 'Career',
-    tagline: 'Digital portfolios, CVs, internships, jobs, and structured applications.',
-    links: [
-      { label: 'Explore Career & Internships', to: '/areas/career' },
-      { label: 'Student Job Board', to: '/login' },
-      { label: 'Hire EWU Talent (Employers)', to: '/signup' },
+    tagline: 'Build a verified portfolio, answer screening questions, and land interviews.',
+    exploreLinks: [
+      {
+        label: 'Career & Internships Overview',
+        desc: 'Structured recruiter screening & portfolio reviews',
+        to: '/areas/career',
+      },
+      {
+        label: 'Open Jobs & Internships',
+        desc: 'Career Office-approved roles for students',
+        to: '/login',
+      },
+      {
+        label: 'Hire EWU Talent',
+        desc: 'Post roles with custom screening prompts',
+        to: '/signup?role=employer',
+      },
+    ],
+    actionLinks: [
+      { label: 'Explore Career Area', to: '/areas/career' },
+      { label: 'Student Portfolio Login', to: '/login' },
+      { label: 'Employer Registration', to: '/signup?role=employer' },
     ],
   },
   {
     slug: 'alumni',
     label: 'Alumni',
-    tagline: 'Verified alumni directory, 1-on-1 mentorship, showcases, and meetups.',
-    links: [
-      { label: 'Explore Alumni Network', to: '/areas/alumni' },
-      { label: 'Find a Mentor', to: '/login' },
-      { label: 'Join as Alumni', to: '/signup' },
+    tagline: 'Connect with verified EWU graduates for mentorship, referrals, and meetups.',
+    exploreLinks: [
+      {
+        label: 'Alumni Network Overview',
+        desc: 'Field-level privacy directory & showcases',
+        to: '/areas/alumni',
+      },
+      {
+        label: '1-on-1 Mentorship Slots',
+        desc: 'Book annual meetup sessions and career chats',
+        to: '/login',
+      },
+      {
+        label: 'Alumni Community Feed',
+        desc: 'Read career stories and guidance from grads',
+        to: '/login',
+      },
+    ],
+    actionLinks: [
+      { label: 'Explore Alumni Hub', to: '/areas/alumni' },
+      { label: 'Alumni Sign In', to: '/login' },
+      { label: 'Register as Alumni', to: '/signup?role=alumni' },
     ],
   },
   {
     slug: 'research',
     label: 'Research',
-    tagline: 'Faculty research expertise, PI labs, RA openings, and continuations.',
-    links: [
-      { label: 'Explore Research & Labs', to: '/areas/research' },
-      { label: 'Apply for RA Openings', to: '/login' },
-      { label: 'Faculty PI Sign-up', to: '/signup' },
+    tagline: 'Discover faculty PI labs, RA openings, and research continuation projects.',
+    exploreLinks: [
+      {
+        label: 'Research & Labs Overview',
+        desc: 'Faculty domain tags, publications & RA roles',
+        to: '/areas/research',
+      },
+      {
+        label: 'Faculty Expertise Directory',
+        desc: 'Filter supervisors by AI, security, and systems',
+        to: '/login',
+      },
+      {
+        label: 'Research Assistant Openings',
+        desc: 'Apply directly to PI-managed lab positions',
+        to: '/login',
+      },
+    ],
+    actionLinks: [
+      { label: 'Explore Research Area', to: '/areas/research' },
+      { label: 'Faculty / PI Sign In', to: '/login' },
+      { label: 'Create Faculty Account', to: '/signup?role=faculty' },
     ],
   },
 ];
@@ -58,51 +137,150 @@ const NAV_AREAS: Array<{
 export function PublicHeader() {
   const { theme, toggleTheme } = useTheme();
   const { data } = useAuth();
+  const location = useLocation();
+  const headerRef = useRef<HTMLElement | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
+
   const [openSlug, setOpenSlug] = useState<PortalAreaKey | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileExpanded, setMobileExpanded] = useState<PortalAreaKey | null>('capstone');
+
+  const { isVisible, handleMouseEnter: handleNavHoverIn, handleMouseLeave: handleNavHoverOut } =
+    useAutoHideNavbar(Boolean(openSlug || mobileOpen));
 
   const activeMenu = NAV_AREAS.find((a) => a.slug === openSlug) ?? null;
 
-  return (
-    <header
-      className="sticky top-0 z-50 border-b border-white/10 bg-[#000055]/95 text-white backdrop-blur-md"
-      onMouseLeave={() => setOpenSlug(null)}
-    >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link to="/" className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#000055]">
-            <GraduationCap className="h-5 w-5" />
-          </span>
-          <span className="text-lg font-extrabold italic tracking-tight text-white">
-            EWU IUCCARP
-          </span>
-        </Link>
+  const clearCloseTimer = () => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
 
+  const scheduleClose = () => {
+    clearCloseTimer();
+    closeTimerRef.current = window.setTimeout(() => {
+      setOpenSlug(null);
+    }, 160);
+  };
+
+  const openAreaMenu = (slug: PortalAreaKey) => {
+    clearCloseTimer();
+    setOpenSlug(slug);
+  };
+
+  // Close menus on route navigation
+  useEffect(() => {
+    setOpenSlug(null);
+    setMobileOpen(false);
+  }, [location.pathname]);
+
+  // Close floating menu on Escape key or outside click
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpenSlug(null);
+        setMobileOpen(false);
+      }
+    };
+    const handlePointerDown = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setOpenSlug(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => {
+      clearCloseTimer();
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handlePointerDown);
+    };
+  }, []);
+
+  return (
+    <>
+      {/* Layout spacer matching fixed navbar height so top content is unobstructed at y=0 */}
+      <div className="h-16 shrink-0" aria-hidden="true" />
+
+      {/* Invisible top-edge hover reveal zone when navbar auto-hides on scroll */}
+      {!isVisible && (
+        <div
+          aria-hidden="true"
+          onMouseEnter={handleNavHoverIn}
+          className="fixed inset-x-0 top-0 z-[60] h-5"
+        />
+      )}
+
+      <motion.div
+        initial={false}
+        animate={{ y: isVisible ? 0 : '-105%' }}
+        transition={{ duration: 0.24, ease: [0.4, 0, 0.2, 1] }}
+        onMouseEnter={handleNavHoverIn}
+        onMouseLeave={() => {
+          handleNavHoverOut();
+          scheduleClose();
+        }}
+        className="fixed inset-x-0 top-0 z-50"
+      >
+        <header
+          ref={headerRef}
+          className="relative border-b border-black/15 bg-[#FACC15] text-[#14151C] shadow-sm"
+          onMouseEnter={clearCloseTimer}
+          onMouseLeave={scheduleClose}
+        >
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="flex items-center gap-3">
+          <Link to="/" className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#000055] text-[#FACC15] shadow-sm">
+              <GraduationCap className="h-5 w-5" />
+            </span>
+            <span className="font-display text-lg font-bold tracking-tight text-[#000055]">
+              EWU IUCCARP
+            </span>
+          </Link>
+        </div>
+
+        {/* Desktop Nav Dropdown Triggers */}
         <nav className="hidden items-center gap-1 md:flex" aria-label="Platform areas">
-          {NAV_AREAS.map((area) => (
-            <Link
-              key={area.slug}
-              to={`/areas/${area.slug}`}
-              onMouseEnter={() => setOpenSlug(area.slug)}
-              onFocus={() => setOpenSlug(area.slug)}
-              className={`rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-                openSlug === area.slug
-                  ? 'bg-white/15 text-white'
-                  : 'text-indigo-100/85 hover:bg-white/10 hover:text-white'
-              }`}
-            >
-              {area.label}
-            </Link>
-          ))}
+          {NAV_AREAS.map((area) => {
+            const isOpen = openSlug === area.slug;
+            return (
+              <button
+                key={area.slug}
+                type="button"
+                aria-expanded={isOpen}
+                aria-haspopup="true"
+                onMouseEnter={() => openAreaMenu(area.slug)}
+                onFocus={() => openAreaMenu(area.slug)}
+                onClick={() => {
+                  clearCloseTimer();
+                  setOpenSlug((cur) => (cur === area.slug ? null : area.slug));
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+                  isOpen
+                    ? 'bg-black/15 text-[#000055]'
+                    : 'text-[#14151C]/90 hover:bg-black/10 hover:text-[#000055]'
+                }`}
+              >
+                <span>{area.label}</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    isOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+            );
+          })}
         </nav>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <Button
             type="button"
             variant="ghost"
             size="icon"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="text-indigo-100 hover:bg-white/10 hover:text-white"
+            className="rounded-full text-[#14151C] hover:bg-black/10 hover:text-[#000055]"
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
@@ -111,79 +289,218 @@ export function PublicHeader() {
             <Button
               asChild
               size="sm"
-              className="rounded-lg bg-white px-4 font-semibold text-[#000055] hover:bg-indigo-100"
+              className="hidden rounded-full bg-[#000055] px-5 font-semibold text-white hover:bg-[#101070] sm:inline-flex"
             >
               <Link to="/app">Open Portal</Link>
             </Button>
           ) : (
-            <>
+            <div className="hidden items-center gap-2 sm:flex">
               <Button
                 asChild
                 variant="outline"
                 size="sm"
-                className="rounded-lg border-white/35 bg-transparent px-4 font-medium text-white hover:bg-white/10 hover:text-white"
+                className="rounded-full border-[#14151C]/35 bg-transparent px-4 font-semibold text-[#14151C] hover:bg-black/10 hover:text-[#000055]"
               >
                 <Link to="/login">Log in</Link>
               </Button>
               <Button
                 asChild
                 size="sm"
-                className="rounded-lg bg-white px-4 font-semibold text-[#000055] hover:bg-indigo-100"
+                className="rounded-full bg-[#000055] px-5 font-semibold text-white hover:bg-[#101070]"
               >
                 <Link to="/signup">Sign up</Link>
               </Button>
-            </>
+            </div>
           )}
+
+          <button
+            type="button"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((v) => !v)}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#14151C] hover:bg-black/10 md:hidden"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
       </div>
 
-      {/* Floating Handshake-style Mega Menu */}
-      {activeMenu && (
-        <div className="hidden border-t border-white/10 bg-[#070826]/98 px-6 py-6 shadow-2xl md:block">
-          <div className="mx-auto grid max-w-5xl grid-cols-12 gap-6 rounded-2xl border border-white/10 bg-[#0D0E2B] p-5">
-            <Link
-              to={`/areas/${activeMenu.slug}`}
-              onClick={() => setOpenSlug(null)}
-              className="group col-span-5 overflow-hidden rounded-xl border border-white/10 bg-[#000055] transition-colors hover:border-white/35"
-            >
-              <div className="relative h-32 overflow-hidden">
-                <AreaCoverImage
-                  area={activeMenu.slug}
-                  alt={activeMenu.label}
-                  className="transition-transform duration-300 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#000055] via-[#000055]/40 to-transparent" />
-              </div>
-              <div className="space-y-1.5 p-4">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">
-                  Core Area
-                </span>
-                <p className="text-sm font-medium text-white">{activeMenu.tagline}</p>
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-200 group-hover:text-white">
-                  Explore {activeMenu.label} <ArrowRight className="h-3.5 w-3.5" />
-                </span>
-              </div>
-            </Link>
+      {/* Floating Handshake-style Mega Menu (does NOT shift layout) */}
+      <AnimatePresence>
+        {activeMenu && (
+          <motion.div
+            key={activeMenu.slug}
+            initial={{ opacity: 0, y: -10, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.985 }}
+            transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
+            onMouseEnter={clearCloseTimer}
+            onMouseLeave={scheduleClose}
+            className="absolute left-0 right-0 top-full z-50 hidden px-4 pt-2 md:block"
+          >
+            <div className="mx-auto grid max-w-6xl grid-cols-12 gap-6 rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl">
+              {/* Left Featured Clickable Promo Card */}
+              <Link
+                to={`/areas/${activeMenu.slug}`}
+                onClick={() => setOpenSlug(null)}
+                className="group col-span-4 overflow-hidden rounded-xl border border-white/10 bg-[#000055] text-white transition-all duration-200 hover:border-[#FACC15]/70"
+              >
+                <div className="relative h-32 overflow-hidden">
+                  <AreaCoverImage
+                    area={activeMenu.slug}
+                    alt={activeMenu.label}
+                    className="transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#000055] via-[#000055]/35 to-transparent" />
+                </div>
+                <div className="space-y-1.5 p-4">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#FACC15]">
+                    {activeMenu.label} Hub
+                  </span>
+                  <p className="text-sm font-medium leading-snug text-white">{activeMenu.tagline}</p>
+                  <span className="inline-flex items-center gap-1 pt-1 text-xs font-semibold text-indigo-200 transition-colors group-hover:text-[#FACC15]">
+                    Explore area
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </div>
+              </Link>
 
-            <div className="col-span-7 flex flex-col justify-center space-y-2 pl-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-indigo-300/80">
-                Get Started in {activeMenu.label}
-              </p>
-              {activeMenu.links.map((item) => (
+              {/* Middle: Key Capabilities */}
+              <div className="col-span-5 space-y-2 border-r border-border/70 pr-4">
+                <p className="px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Inside {activeMenu.label}
+                </p>
+                <div className="space-y-1">
+                  {activeMenu.exploreLinks.map((item) => (
+                    <Link
+                      key={item.label}
+                      to={item.to}
+                      onClick={() => setOpenSlug(null)}
+                      className="group block rounded-xl px-3 py-2.5 transition-colors hover:bg-accent"
+                    >
+                      <div className="flex items-center justify-between text-sm font-semibold text-foreground group-hover:text-primary">
+                        <span>{item.label}</span>
+                        <ArrowRight className="h-3.5 w-3.5 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" />
+                      </div>
+                      <p className="mt-0.5 text-xs text-muted-foreground">{item.desc}</p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              {/* Right: Quick Access */}
+              <div className="col-span-3 flex flex-col justify-between space-y-2">
+                <div className="space-y-1.5">
+                  <p className="px-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Quick Access
+                  </p>
+                  {activeMenu.actionLinks.map((act) => (
+                    <Link
+                      key={act.label}
+                      to={act.to}
+                      onClick={() => setOpenSlug(null)}
+                      className="flex items-center justify-between rounded-xl px-3 py-2 text-sm font-medium text-foreground/90 transition-colors hover:bg-accent hover:text-foreground"
+                    >
+                      <span>{act.label}</span>
+                      <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+                    </Link>
+                  ))}
+                </div>
+
                 <Link
-                  key={item.label}
-                  to={item.to}
+                  to="/signup"
                   onClick={() => setOpenSlug(null)}
-                  className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white"
+                  className="inline-flex items-center justify-center rounded-xl bg-[#FACC15] px-4 py-2.5 text-xs font-bold text-[#000055] transition-colors hover:bg-[#eab308]"
                 >
-                  <span>{item.label}</span>
-                  <ArrowRight className="h-4 w-4 text-indigo-300" />
+                  Get Started Free →
                 </Link>
-              ))}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
-    </header>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
+            className="overflow-hidden border-t border-black/15 bg-[#FEF08A] text-[#14151C] md:hidden"
+          >
+            <div className="space-y-2 px-4 py-4">
+              {NAV_AREAS.map((area) => {
+                const expanded = mobileExpanded === area.slug;
+                return (
+                  <div key={area.slug} className="rounded-xl border border-black/10 bg-white/75">
+                    <button
+                      type="button"
+                      onClick={() => setMobileExpanded(expanded ? null : area.slug)}
+                      className="flex w-full items-center justify-between px-4 py-3 text-left text-sm font-semibold text-[#000055]"
+                    >
+                      <span>{area.label}</span>
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+                    {expanded && (
+                      <div className="space-y-1 border-t border-black/10 px-4 py-2.5">
+                        {area.exploreLinks.map((lnk) => (
+                          <Link
+                            key={lnk.label}
+                            to={lnk.to}
+                            onClick={() => setMobileOpen(false)}
+                            className="block py-1.5 text-xs font-medium text-[#14151C] hover:underline"
+                          >
+                            {lnk.label} →
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              <div className="flex gap-2 pt-2">
+                {data?.user ? (
+                  <Button
+                    asChild
+                    className="w-full rounded-full bg-[#000055] font-semibold text-white hover:bg-[#101070]"
+                  >
+                    <Link to="/app" onClick={() => setMobileOpen(false)}>
+                      Open Portal
+                    </Link>
+                  </Button>
+                ) : (
+                  <>
+                    <Button
+                      asChild
+                      variant="outline"
+                      className="flex-1 rounded-full border-[#14151C]/35 bg-white/80 font-semibold text-[#14151C]"
+                    >
+                      <Link to="/login" onClick={() => setMobileOpen(false)}>
+                        Log in
+                      </Link>
+                    </Button>
+                    <Button
+                      asChild
+                      className="flex-1 rounded-full bg-[#000055] font-semibold text-white hover:bg-[#101070]"
+                    >
+                      <Link to="/signup" onClick={() => setMobileOpen(false)}>
+                        Sign up
+                      </Link>
+                    </Button>
+                  </>
+                )}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+        </header>
+      </motion.div>
+    </>
   );
 }

@@ -1,11 +1,10 @@
-@import '@fontsource/inter/400.css';
-@import '@fontsource/inter/500.css';
-@import '@fontsource/inter/600.css';
-@import '@fontsource/inter/700.css';
-@import '@fontsource/noto-sans-bengali/400.css';
-@import '@fontsource/noto-sans-bengali/500.css';
-@import '@fontsource/noto-sans-bengali/600.css';
-@import '@fontsource/noto-sans-bengali/700.css';
+@import '@fontsource/plus-jakarta-sans/400.css';
+@import '@fontsource/plus-jakarta-sans/500.css';
+@import '@fontsource/plus-jakarta-sans/600.css';
+@import '@fontsource/plus-jakarta-sans/700.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/600.css';
+@import '@fontsource/space-grotesk/700.css';
 
 @tailwind base;
 @tailwind components;
@@ -13,46 +12,48 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     --brand-navy: 240 100% 17%; /* #000055 */
-    --background: 228 33% 98%;
+    --background: 45 45% 97%; /* #FCFBF5 warm ivory */
     --foreground: 240 45% 11%;
     --card: 0 0% 100%;
     --card-foreground: 240 45% 11%;
     --primary: 240 100% 17%; /* #000055 */
     --primary-foreground: 0 0% 100%;
-    --secondary: 236 36% 93%;
+    --secondary: 45 92% 90%;
     --secondary-foreground: 240 60% 18%;
-    --muted: 234 28% 94%;
-    --muted-foreground: 235 16% 42%;
-    --accent: 236 45% 92%;
+    --muted: 45 36% 93%;
+    --muted-foreground: 235 16% 40%;
+    --accent: 46 88% 89%;
     --accent-foreground: 240 100% 17%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --border: 234 25% 87%;
-    --input: 234 25% 85%;
-    --ring: 240 100% 28%;
+    --border: 42 35% 85%;
+    --input: 42 30% 82%;
+    --ring: 45 93% 47%;
     --radius: 0.875rem;
   }
 
   .dark {
+    color-scheme: dark;
     --brand-navy: 240 100% 17%; /* #000055 */
-    --background: 240 64% 6%; /* #060619 deep navy dark */
-    --foreground: 230 35% 96%;
-    --card: 240 54% 11%; /* #0D0E2B */
-    --card-foreground: 230 35% 96%;
-    --primary: 234 100% 94%; /* crisp ice-periwinkle CTA on dark #000055 */
-    --primary-foreground: 240 100% 17%; /* #000055 ink */
-    --secondary: 240 48% 17%;
-    --secondary-foreground: 230 35% 96%;
-    --muted: 240 44% 15%;
-    --muted-foreground: 232 22% 72%;
-    --accent: 240 52% 20%;
-    --accent-foreground: 230 100% 95%;
+    --background: 228 22% 8%; /* #101219 obsidian charcoal */
+    --foreground: 220 25% 96%;
+    --card: 228 20% 12%; /* #181B25 dark slate card */
+    --card-foreground: 220 25% 96%;
+    --primary: 48 96% 53%; /* #FACC15 vivid bright yellow accent on dark */
+    --primary-foreground: 240 100% 17%; /* #000055 deep navy ink */
+    --secondary: 228 18% 18%;
+    --secondary-foreground: 210 40% 96%;
+    --muted: 228 18% 15%;
+    --muted-foreground: 225 14% 68%;
+    --accent: 228 22% 18%;
+    --accent-foreground: 48 96% 62%;
     --destructive: 0 70% 56%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 34% 21%;
-    --input: 240 36% 23%;
-    --ring: 234 90% 80%;
+    --border: 228 16% 21%;
+    --input: 228 18% 22%;
+    --ring: 48 96% 53%;
   }
 
   * {
@@ -67,14 +68,102 @@
     @apply bg-background text-foreground font-sans antialiased;
   }
 
-  html[lang='bn'] body {
-    font-family: 'Noto Sans Bengali', 'Inter', system-ui, sans-serif;
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  select {
+    @apply cursor-pointer;
+  }
+
+  select,
+  select option {
+    background-color: hsl(var(--card));
+    color: hsl(var(--foreground));
   }
 }
 
 .brand-navy-hero {
-  background-color: #000055;
+  background-color: #10121c;
   background-image:
-    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(110, 125, 255, 0.24), transparent 70%),
-    linear-gradient(180deg, #000055 0%, #070826 100%);
+    radial-gradient(ellipse 80% 60% at 20% 0%, rgba(250, 204, 21, 0.16), transparent 60%),
+    radial-gradient(ellipse 75% 65% at 85% 20%, rgba(34, 211, 238, 0.18), transparent 65%),
+    linear-gradient(135deg, #10121c 0%, #000055 52%, #0d2137 100%);
+}
+
+.gradient-text-brand {
+  background: linear-gradient(95deg, #facc15 0%, #fde047 45%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gradient-banner {
+  background:
+    radial-gradient(circle at 12% 20%, rgba(250, 204, 21, 0.2), transparent 45%),
+    radial-gradient(circle at 88% 80%, rgba(56, 189, 248, 0.22), transparent 50%),
+    linear-gradient(135deg, #121521 0%, #000055 55%, #0c263d 100%);
+}
+
+/* Distinct Light Mode pastel surface bands (automatically reset cleanly in dark mode) */
+.light-band-ivory {
+  background-color: #fcfbf5;
+}
+.light-band-butter {
+  background: linear-gradient(180deg, #fefce8 0%, #fffdf5 100%);
+}
+.light-band-mint {
+  background: linear-gradient(180deg, #ecfdf5 0%, #f7fefa 100%);
+}
+.light-band-sky {
+  background: linear-gradient(180deg, #f0f9ff 0%, #f8fbff 100%);
+}
+.light-band-lavender {
+  background: linear-gradient(180deg, #f5f3ff 0%, #faf8ff 100%);
+}
+.light-band-sand {
+  background: linear-gradient(180deg, #fff7ed 0%, #fffdf7 100%);
+}
+
+.dark .light-band-ivory,
+.dark .light-band-butter,
+.dark .light-band-mint,
+.dark .light-band-sky,
+.dark .light-band-lavender,
+.dark .light-band-sand {
+  background: #101219;
+  background-image: none;
+}
+
+.dark .light-band-mint,
+.dark .light-band-lavender {
+  background: #141722;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 32s linear infinite;
+}
+
+.group\/marquee:hover .animate-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-track {
+    animation: none;
+  }
 }

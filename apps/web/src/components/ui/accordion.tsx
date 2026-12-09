@@ -21,13 +21,13 @@ export function AccordionTrigger({
     <AccordionPrimitive.Header className="flex">
       <AccordionPrimitive.Trigger
         className={cn(
-          'flex flex-1 items-center justify-between py-4 text-left text-sm font-medium transition-all hover:text-primary [&[data-state=open]>svg]:rotate-180',
+          'flex flex-1 items-center justify-between py-4 text-left text-sm font-medium transition-colors duration-200 hover:text-primary [&[data-state=open]>svg]:rotate-180',
           className
         )}
         {...props}
       >
         {children}
-        <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200" />
+        <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-300 ease-out" />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   );
@@ -40,7 +40,7 @@ export function AccordionContent({
 }: React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content>) {
   return (
     <AccordionPrimitive.Content
-      className={cn('overflow-hidden text-sm text-muted-foreground pb-4', className)}
+      className={cn('overflow-hidden pb-4 text-sm text-muted-foreground transition-all', className)}
       {...props}
     >
       {children}
