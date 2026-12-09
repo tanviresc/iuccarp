@@ -198,13 +198,13 @@ export function HomePage() {
               Capstone archives, verified internships, alumni mentorship, and faculty research labs for East West University.
             </motion.p>
 
-            {/* Centered Prominent Search Bar with Typewriter Placeholder + Yellow Action Button */}
+            {/* Centered Prominent Frosted Glass Search Bar + Yellow Action Button */}
             <motion.form
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.14, ease: [0.4, 0, 0.2, 1] }}
               onSubmit={handleHeroSearch}
-              className="mx-auto flex max-w-2xl items-center gap-2 rounded-2xl border-2 border-[#FACC15]/50 bg-white p-2 shadow-2xl"
+              className="mx-auto flex max-w-2xl items-center gap-2 rounded-2xl border border-white/55 bg-white/90 p-2 shadow-2xl backdrop-blur-xl"
             >
               <Search className="ml-3 h-5 w-5 shrink-0 text-[#000055]/60" />
               <input
@@ -235,7 +235,7 @@ export function HomePage() {
                 <Link
                   key={chip.label}
                   to={chip.to}
-                  className="rounded-full border border-[#FACC15]/45 bg-[#FACC15]/10 px-4 py-2 text-xs font-semibold text-[#FACC15] transition-all hover:-translate-y-0.5 hover:bg-[#FACC15] hover:text-[#000055] sm:text-sm"
+                  className="rounded-full border border-[#FACC15]/45 bg-[#FACC15]/15 px-4 py-2 text-xs font-semibold text-[#FACC15] backdrop-blur-md transition-all hover:-translate-y-0.5 hover:bg-[#FACC15] hover:text-[#000055] sm:text-sm"
                 >
                   {chip.label}
                 </Link>
@@ -244,22 +244,28 @@ export function HomePage() {
           </div>
         </AmbientHeroCanvas>
 
-        {/* Seamless Clickable Campus Marquee Strip */}
+        {/* Continuous Left-Moving Infinite Campus Marquee Loop (Glassmorphic Pills) */}
         <section
           aria-label="Featured university modules"
-          className="light-band-butter group/marquee overflow-hidden border-b border-border py-4"
+          className="light-band-butter border-b border-border py-4"
         >
-          <div className="animate-marquee-track gap-3 px-4">
-            {[...MARQUEE_TAGS, ...MARQUEE_TAGS].map((tag, i) => (
-              <Link
-                key={`${tag.label}-${i}`}
-                to={tag.to}
-                className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground/85 transition-colors hover:border-[#FACC15] hover:text-foreground"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#FACC15]" />
-                <span>{tag.label}</span>
-              </Link>
-            ))}
+          <div className="marquee-viewport w-full">
+            <div className="marquee-track">
+              {[0, 1].map((dupIdx) => (
+                <div key={dupIdx} aria-hidden={dupIdx === 1} className="flex shrink-0 items-center gap-3 pr-3">
+                  {MARQUEE_TAGS.map((tag) => (
+                    <Link
+                      key={`${dupIdx}-${tag.label}`}
+                      to={tag.to}
+                      className="glass-surface inline-flex shrink-0 items-center gap-2 rounded-full border border-[#FACC15]/40 px-4 py-2 text-xs font-semibold text-foreground transition-all hover:border-[#FACC15] hover:scale-[1.03]"
+                    >
+                      <span className="h-2 w-2 rounded-full bg-[#FACC15]" />
+                      <span>{tag.label}</span>
+                    </Link>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -281,7 +287,7 @@ export function HomePage() {
                 <HoverLiftCard className="h-full">
                   <Link
                     to={`/areas/${area.slug}`}
-                    className="group block h-full overflow-hidden rounded-2xl border bg-card transition-colors hover:border-[#FACC15]/70"
+                    className="glass-surface group block h-full overflow-hidden rounded-2xl border border-[#FACC15]/35 transition-colors hover:border-[#FACC15]"
                   >
                     <div className="relative h-56 overflow-hidden border-b bg-[#000055]">
                       <AreaCoverImage

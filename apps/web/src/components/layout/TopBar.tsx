@@ -178,7 +178,7 @@ export function TopBar({ user }: { user: AuthUserDto }) {
         <header
           ref={navRef}
           className={cn(
-            'relative w-full bg-[#FACC15] text-[#14151C] transition-all duration-300 ease-in-out',
+            'glass-nav-yellow relative w-full text-[#14151C] transition-all duration-300 ease-in-out',
             isScrolled
               ? 'max-w-[1060px] rounded-2xl border border-black/15 px-3 py-1.5 shadow-2xl'
               : 'max-w-full border-b border-black/15 px-4 sm:px-6'
@@ -281,7 +281,7 @@ export function TopBar({ user }: { user: AuthUserDto }) {
                               animate={{ opacity: 1, rotateX: 0, scale: 1 }}
                               exit={{ opacity: 0, rotateX: -10, scale: 0.95 }}
                               transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
-                              className="absolute left-0 top-full z-[70] mt-2 w-60 rounded-2xl border border-border bg-card p-2 text-card-foreground shadow-2xl"
+                              className="glass-dropdown absolute left-0 top-full z-[70] mt-2 w-60 rounded-2xl border border-border p-2 text-card-foreground"
                             >
                               {items.map((item) => {
                                 const Icon = item.icon;

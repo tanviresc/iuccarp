@@ -232,7 +232,7 @@ export function PublicHeader() {
           ref={headerRef}
           onMouseEnter={clearCloseTimer}
           onMouseLeave={scheduleClose}
-          className={`relative w-full bg-[#FACC15] text-[#14151C] transition-all duration-300 ease-in-out ${
+          className={`glass-nav-yellow relative w-full text-[#14151C] transition-all duration-300 ease-in-out ${
             isScrolled
               ? 'max-w-[1026px] rounded-2xl border border-black/15 px-3 py-1.5 shadow-2xl'
               : 'max-w-full border-b border-black/15 px-4 sm:px-6'
@@ -366,7 +366,7 @@ export function PublicHeader() {
                   transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
                   onMouseEnter={clearCloseTimer}
                   onMouseLeave={scheduleClose}
-                  className="mx-auto grid max-w-5xl grid-cols-12 gap-6 rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-2xl"
+                  className="glass-dropdown mx-auto grid max-w-5xl grid-cols-12 gap-6 rounded-2xl border border-border p-6 text-card-foreground"
                 >
                   {/* Left Clickable Promo Card */}
                   <Link
