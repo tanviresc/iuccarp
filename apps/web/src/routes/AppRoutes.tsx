@@ -6,6 +6,7 @@ import { AppShell } from '@/components/layout/AppShell';
 import { useAuth } from '@/features/auth/AuthContext';
 
 const HomePage = lazy(() => import('@/features/home/HomePage').then((m) => ({ default: m.HomePage })));
+const AreaDetailPage = lazy(() => import('@/features/home/AreaDetailPage').then((m) => ({ default: m.AreaDetailPage })));
 const LoginPage = lazy(() => import('@/features/auth/LoginPage').then((m) => ({ default: m.LoginPage })));
 const SignUpPage = lazy(() => import('@/features/auth/SignUpPage').then((m) => ({ default: m.SignUpPage })));
 const ConfirmEmailPage = lazy(() =>
@@ -58,6 +59,9 @@ const PortfolioViewPage = lazy(() =>
 );
 const JobBoardPage = lazy(() =>
   import('@/features/career/JobBoardPage').then((m) => ({ default: m.JobBoardPage }))
+);
+const ApplyPostingPage = lazy(() =>
+  import('@/features/career/ApplyPostingPage').then((m) => ({ default: m.ApplyPostingPage }))
 );
 const ApplicationsPage = lazy(() =>
   import('@/features/career/ApplicationsPage').then((m) => ({ default: m.ApplicationsPage }))
@@ -161,6 +165,7 @@ export function AppRoutes() {
     <Suspense fallback={<RouteLoading />}>
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/areas/:slug" element={<AreaDetailPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignUpPage />} />
         <Route path="/confirm-email" element={<ConfirmEmailPage />} />
@@ -295,6 +300,16 @@ export function AppRoutes() {
               <RequireActive>
                 <RequireRole roles={['student', 'faculty', 'admin']}>
                   <JobBoardPage />
+                </RequireRole>
+              </RequireActive>
+            }
+          />
+          <Route
+            path="career/jobs/:postingId/apply"
+            element={
+              <RequireActive>
+                <RequireRole roles={['student']}>
+                  <ApplyPostingPage />
                 </RequireRole>
               </RequireActive>
             }

@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { PageHero } from '@/components/ui/PageHero';
 import { apiFetch } from '@/lib/api';
 
 export function AuditLogsPage() {
@@ -20,25 +21,23 @@ export function AuditLogsPage() {
   });
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Audit Logs (D7)</h1>
-          <p className="text-sm text-muted-foreground">
-            Append-only 3-year security & governance trail. Read-only for Admin & Maintenance.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Input
-            value={actionFilter}
-            onChange={(e) => setActionFilter(e.target.value)}
-            placeholder="Filter by action (e.g. AUTH_LOGIN_SUCCESS)"
-            className="w-64"
-          />
-          <Button type="button" variant="outline" size="sm" onClick={() => void query.refetch()}>
-            Refresh
-          </Button>
-        </div>
+    <div className="space-y-6">
+      <PageHero
+        eyebrow="SECURITY & GOVERNANCE TRAIL"
+        title="Audit Logs"
+        subtitle="Append-only 3-year audit trail stored with server UTC timestamps. Read-only for Admin and Maintenance."
+        stats={[{ label: 'Total Events', value: String(query.data?.total ?? 0) }]}
+      />
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Input
+          value={actionFilter}
+          onChange={(e) => setActionFilter(e.target.value)}
+          placeholder="Filter by action (e.g. AUTH_LOGIN_SUCCESS)"
+          className="h-10 w-72 rounded-full bg-card px-4"
+        />
+        <Button type="button" variant="outline" size="sm" onClick={() => void query.refetch()}>
+          Refresh
+        </Button>
       </div>
 
       <Card>

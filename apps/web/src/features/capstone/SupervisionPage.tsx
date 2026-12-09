@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { PageHero } from '@/components/ui/PageHero';
 import { apiFetch, ApiError } from '@/lib/api';
 
 export function SupervisionPage() {
@@ -45,12 +46,25 @@ export function SupervisionPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Supervised Capstone Teams</h1>
-        <p className="text-sm text-muted-foreground">
-          Review team proposals, request revisions, approve projects, and inspect milestones.
-        </p>
-      </div>
+      <PageHero
+        area="capstone"
+        eyebrow="FACULTY SUPERVISION"
+        title="Supervised Capstone Teams"
+        subtitle="Review incoming team proposals, request revisions, approve supervision slots, and track milestone submissions."
+        stats={[
+          { label: 'Assigned Proposals', value: String(items.length) },
+          {
+            label: 'Approved',
+            value: String(items.filter((p) => p.status === 'approved').length),
+          },
+          {
+            label: 'Pending Review',
+            value: String(
+              items.filter((p) => p.status === 'submitted' || p.status === 'under_review').length
+            ),
+          },
+        ]}
+      />
 
       {errorMsg && (
         <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">

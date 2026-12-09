@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageHero } from '@/components/ui/PageHero';
 import { apiFetch, ApiError } from '@/lib/api';
 
 export function ProposalsPage() {
@@ -207,19 +208,23 @@ export function ProposalsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Capstone Teams & Proposals</h1>
-          <p className="text-sm text-muted-foreground">
-            Form your team, draft proposals (auto-saved every 30s), and track approval status.
-          </p>
-        </div>
-        {lookupsQuery.data?.proposalDeadlineAt && (
-          <Badge variant="outline">
-            Server Deadline: {new Date(lookupsQuery.data.proposalDeadlineAt).toLocaleString()}
-          </Badge>
-        )}
-      </div>
+      <PageHero
+        area="capstone"
+        eyebrow="TEAM & PROPOSAL WORKFLOW"
+        title="Capstone Teams & Proposals"
+        subtitle="Form your capstone team, draft and auto-save proposals, verify originality, and submit to supervisors before the deadline."
+        stats={[
+          { label: 'My Teams', value: String(teams.length) },
+          ...(lookupsQuery.data?.proposalDeadlineAt
+            ? [
+                {
+                  label: 'Proposal Deadline',
+                  value: new Date(lookupsQuery.data.proposalDeadlineAt).toLocaleDateString(),
+                },
+              ]
+            : []),
+        ]}
+      />
 
       {receipt && (
         <div className="flex items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 p-4 text-sm">

@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AuthUserDto, NotificationDto } from '@iuccarp/shared';
-import { Bell, Languages, LogOut, Menu, Moon, Search, Sun, User } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { Bell, LogOut, Menu, Moon, Search, Sun, User } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,6 +18,16 @@ import { useAuth } from '@/features/auth/AuthContext';
 import { apiFetch } from '@/lib/api';
 import { useTheme } from '@/lib/theme';
 
+const ROLE_LABELS: Record<string, string> = {
+  student: 'Student',
+  faculty: 'Faculty',
+  researcher: 'Faculty PI',
+  alumni: 'Alumni',
+  employer: 'Employer',
+  admin: 'Admin',
+  maintenance: 'Maintenance',
+};
+
 export function TopBar({
   user,
   onOpenMobileMenu,
@@ -25,12 +35,11 @@ export function TopBar({
   user: AuthUserDto;
   onOpenMobileMenu: () => void;
 }) {
-  const { t, i18n } = useTranslation('common');
   const { theme, toggleTheme } = useTheme();
-  const { logout, changeLanguage } = useAuth();
+  const { logout } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const isBangla = i18n.language.startsWith('bn');
+  const [searchText, setSearchText] = useState('');
 
   const notifQuery = useQuery({
     queryKey: ['notifications'],
@@ -48,19 +57,24 @@ export function TopBar({
 
   const notifications = notifQuery.data?.items ?? [];
   const unreadCount = notifications.filter((n) => !n.readAt).length;
-
   const roleLabel =
     user.role === 'faculty' && user.isResearcher
-      ? t('roles.researcher')
-      : t(`roles.${user.role}`);
+      ? ROLE_LABELS.researcher
+      : ROLE_LABELS[user.role] ?? user.role;
 
   const handleLogout = async () => {
     await logout();
     navigate('/login');
   };
 
+  const handleGlobalSearch = (e: FormEvent) => {
+    e.preventDefault();
+    const q = searchText.trim();
+    navigate(q ? `/app?q=${encodeURIComponent(q)}` : '/app');
+  };
+
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b bg-background/95 px-4 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b bg-background/95 px-4 backdrop-blur sm:px-8">
       <div className="flex flex-1 items-center gap-3">
         <Button
           type="button"
@@ -73,43 +87,48 @@ export function TopBar({
           <Menu className="h-5 w-5" />
         </Button>
 
-        <div className="relative hidden max-w-md flex-1 sm:block">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <form onSubmit={handleGlobalSearch} className="relative hidden max-w-md flex-1 sm:block">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
-            readOnly
-            aria-label={t('searchPlaceholder')}
-            placeholder={t('searchPlaceholder')}
-            className="pl-9 bg-muted/40"
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            aria-label="Search portal feed, projects, jobs, mentors"
+            placeholder="Search projects, jobs, mentors, research..."
+            className="h-10 rounded-full bg-card pl-10 pr-4"
           />
-        </div>
+        </form>
       </div>
 
       <div className="flex items-center gap-2">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => void changeLanguage(isBangla ? 'en' : 'bn')}
-          aria-label="Switch language"
-        >
-          <Languages className="h-4 w-4" />
-          <span>{isBangla ? t('languageEn') : t('languageBn')}</span>
-        </Button>
+        {user.status === 'active' && (
+          <Link
+            to="/app"
+            className="hidden rounded-full px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:inline-flex"
+          >
+            Home Feed
+          </Link>
+        )}
 
         <Button
           type="button"
           variant="ghost"
           size="icon"
           onClick={toggleTheme}
-          aria-label={theme === 'dark' ? t('themeLight') : t('themeDark')}
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
         >
           {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </Button>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button type="button" variant="ghost" size="icon" className="relative" aria-label={t('notifications')}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="relative"
+              aria-label="Notifications"
+            >
               <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
                 <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-primary" />
@@ -117,12 +136,12 @@ export function TopBar({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-80">
-            <DropdownMenuLabel>{t('notifications')}</DropdownMenuLabel>
+            <DropdownMenuLabel>Notifications</DropdownMenuLabel>
             <DropdownMenuSeparator />
             {notifications.length === 0 ? (
-              <div className="px-3 py-4 text-xs text-muted-foreground">{t('noNotifications')}</div>
+              <div className="px-3 py-4 text-xs text-muted-foreground">No notifications yet.</div>
             ) : (
-              notifications.slice(0, 5).map((n) => (
+              notifications.slice(0, 6).map((n) => (
                 <DropdownMenuItem
                   key={n.notificationId}
                   onSelect={() => {
@@ -143,7 +162,7 @@ export function TopBar({
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button type="button" variant="outline" size="sm" className="gap-2">
+            <Button type="button" variant="outline" size="sm" className="gap-2 rounded-full px-3">
               <User className="h-4 w-4" />
               <span className="hidden max-w-[140px] truncate sm:inline">{user.fullName}</span>
             </Button>
@@ -161,11 +180,11 @@ export function TopBar({
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => navigate('/app/profile')}>
               <User className="h-4 w-4" />
-              <span>{t('profile')}</span>
+              <span>My Profile</span>
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => void handleLogout()}>
               <LogOut className="h-4 w-4" />
-              <span>{t('logout')}</span>
+              <span>Log out</span>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

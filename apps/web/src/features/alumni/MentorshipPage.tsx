@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageHero } from '@/components/ui/PageHero';
 import { useAuth } from '@/features/auth/AuthContext';
 import { apiFetch, ApiError } from '@/lib/api';
 
@@ -43,23 +44,30 @@ export function MentorshipPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            {isAlumni ? 'Mentorship & Referral Inbox' : 'My Mentorship & Referral Requests'}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {isAlumni
-              ? 'Review structured requests from EWU students and accept or decline.'
-              : 'Track mentorship and referral requests sent to verified alumni.'}
-          </p>
-        </div>
-        {!isAlumni && (
-          <Button asChild size="sm" variant="outline">
-            <Link to="/app/alumni/directory">Find Verified Alumni</Link>
-          </Button>
-        )}
-      </div>
+      <PageHero
+        area="alumni"
+        eyebrow="MENTORSHIP & REFERRALS"
+        title={isAlumni ? 'Mentorship & Referral Inbox' : 'My Mentorship & Referral Requests'}
+        subtitle={
+          isAlumni
+            ? 'Review structured mentorship and career referral requests from EWU students.'
+            : 'Track mentorship and referral requests sent to verified alumni.'
+        }
+        stats={[
+          { label: 'Total Requests', value: String(items.length) },
+          { label: 'Pending', value: String(items.filter((r) => r.status === 'pending').length) },
+          { label: 'Accepted', value: String(items.filter((r) => r.status === 'accepted').length) },
+        ]}
+        actions={
+          !isAlumni ? (
+            <Link to="/app/alumni/directory">
+              <Button className="rounded-full bg-white text-[#000055] hover:bg-indigo-50">
+                Find Verified Alumni
+              </Button>
+            </Link>
+          ) : undefined
+        }
+      />
 
       {banner && (
         <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-300">

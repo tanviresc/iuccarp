@@ -39,6 +39,7 @@ import {
   DrizzleResearchRepository,
   ResearchService,
 } from './modules/research-manager/index.js';
+import { FeedService } from './modules/feed/index.js';
 import { createDbPool } from './modules/data-access-layer/index.js';
 import {
   DevStubMalwareScanner,
@@ -143,6 +144,16 @@ export function createRuntimeApp(
     notificationService,
   });
   const adminAnalyticsService = new AdminAnalyticsService(new DrizzleAnalyticsDataSource(db));
+  const feedService = new FeedService({
+    capstoneService,
+    careerService,
+    alumniService,
+    researchService,
+    adminVerificationService,
+    adminAnalyticsService,
+    errorLogger,
+    configService,
+  });
 
   const app = createApp({
     env,
@@ -154,6 +165,7 @@ export function createRuntimeApp(
     careerService,
     alumniService,
     researchService,
+    feedService,
     auditLogger,
     errorLogger,
     configService,

@@ -1,12 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" fill="none">
-  <rect width="640" height="320" rx="16" fill="#F0F9FF"/>
-  <rect x="36" y="36" width="568" height="248" rx="14" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="2"/>
-  <rect x="64" y="68" width="90" height="90" rx="16" fill="#0284C7"/>
-  <circle cx="109" cy="113" r="22" stroke="#FFFFFF" stroke-width="5"/>
-  <circle cx="109" cy="113" r="7" fill="#BAE6FD"/>
-  <rect x="178" y="74" width="245" height="22" rx="6" fill="#0C4A6E"/>
-  <rect x="178" y="108" width="350" height="14" rx="5" fill="#64748B" fill-opacity="0.45"/>
-  <rect x="178" y="132" width="265" height="14" rx="5" fill="#64748B" fill-opacity="0.3"/>
-  <rect x="64" y="186" width="248" height="64" rx="10" fill="#E0F2FE"/>
-  <rect x="328" y="186" width="244" height="64" rx="10" fill="#E0F2FE"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" fill="none">
+  <defs>
+    <linearGradient id="bg-res" x1="0" y1="0" x2="1200" y2="700" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#000055"/>
+      <stop offset="0.55" stop-color="#0D196D"/>
+      <stop offset="1" stop-color="#05071E"/>
+    </linearGradient>
+    <radialGradient id="glow-res" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(860 220) rotate(125) scale(480 350)">
+      <stop stop-color="#60A5FA" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#000055" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="700" fill="url(#bg-res)"/>
+  <rect width="1200" height="700" fill="url(#glow-res)"/>
+  <ellipse cx="860" cy="310" rx="220" ry="90" transform="rotate(-24 860 310)" stroke="#BFDBFE" stroke-opacity="0.3" stroke-width="2"/>
+  <ellipse cx="860" cy="310" rx="220" ry="90" transform="rotate(24 860 310)" stroke="#BFDBFE" stroke-opacity="0.3" stroke-width="2"/>
+  <circle cx="860" cy="310" r="24" fill="#E6E8FF" fill-opacity="0.75"/>
+  <rect x="110" y="130" width="96" height="96" rx="24" fill="#E6E8FF" fill-opacity="0.12" stroke="#E6E8FF" stroke-opacity="0.25"/>
+  <path d="M150 152H166M153 152V172L139 196C137 199 139 204 143 204H173C177 204 179 199 177 196L163 172V152" stroke="#E6E8FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

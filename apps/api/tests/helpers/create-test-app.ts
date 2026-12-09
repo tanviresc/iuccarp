@@ -43,6 +43,7 @@ import {
   InMemoryResearchRepository,
   ResearchService,
 } from '../../src/modules/research-manager/index.js';
+import { FeedService } from '../../src/modules/feed/index.js';
 import { encryptMobile } from '../../src/modules/data-access-layer/index.js';
 import {
   DevStubMalwareScanner,
@@ -573,6 +574,17 @@ export async function createTestHarness(initialNow = new Date('2026-12-07T10:00:
       researchRepo
     )
   );
+  const feedService = new FeedService({
+    capstoneService,
+    careerService,
+    alumniService,
+    researchService,
+    adminVerificationService,
+    adminAnalyticsService,
+    errorLogger,
+    configService,
+    nowProvider,
+  });
 
   const app = createApp({
     env,
@@ -584,6 +596,7 @@ export async function createTestHarness(initialNow = new Date('2026-12-07T10:00:
     careerService,
     alumniService,
     researchService,
+    feedService,
     auditLogger,
     errorLogger,
     configService,

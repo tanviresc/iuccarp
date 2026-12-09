@@ -119,6 +119,28 @@ export const archiveProjectSchema = z.object({
 });
 export type ArchiveProjectInput = z.infer<typeof archiveProjectSchema>;
 
+export const archiveCommentCreateSchema = z.object({
+  body: z.string().trim().min(2, 'Comment must be at least 2 characters').max(2000),
+});
+export type ArchiveCommentCreateInput = z.infer<typeof archiveCommentCreateSchema>;
+
+export const archiveCommentUpdateSchema = z.object({
+  body: z.string().trim().min(2, 'Comment must be at least 2 characters').max(2000),
+});
+export type ArchiveCommentUpdateInput = z.infer<typeof archiveCommentUpdateSchema>;
+
+export interface ArchiveCommentDto {
+  commentId: number;
+  archiveId: number;
+  userId: number;
+  authorName: string;
+  authorRole: string;
+  body: string;
+  createdAt: string;
+  updatedAt: string;
+  isEdited: boolean;
+}
+
 export interface DomainDto {
   domainId: number;
   name: string;
@@ -163,6 +185,9 @@ export interface ArchivedProjectDto {
   technologies: TechnologyDto[];
   archivedBy: number | null;
   archivedAt: string;
+  starCount?: number;
+  starredByMe?: boolean;
+  commentCount?: number;
 }
 
 export interface CapstoneTopicDto {

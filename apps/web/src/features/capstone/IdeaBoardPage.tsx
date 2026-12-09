@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageHero } from '@/components/ui/PageHero';
 import { useAuth } from '@/features/auth/AuthContext';
 import { apiFetch, ApiError } from '@/lib/api';
 
@@ -72,12 +73,21 @@ export function IdeaBoardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Pre-Proposal Idea Board</h1>
-        <p className="text-sm text-muted-foreground">
-          Share rough capstone ideas, check similarity with archived work, and get faculty advice.
-        </p>
-      </div>
+      <PageHero
+        area="capstone"
+        eyebrow="PRE-PROPOSAL COLLABORATION"
+        title="Pre-Proposal Idea Board"
+        subtitle="Share rough capstone ideas, run live originality checks against past EWU projects, and gather faculty guidance."
+        stats={[
+          { label: 'Active Ideas', value: String(ideasQuery.data?.items.length ?? 0) },
+          {
+            label: 'Total Advice & Comments',
+            value: String(
+              (ideasQuery.data?.items ?? []).reduce((sum, i) => sum + i.comments.length, 0)
+            ),
+          },
+        ]}
+      />
 
       {isStudent && (
         <Card>

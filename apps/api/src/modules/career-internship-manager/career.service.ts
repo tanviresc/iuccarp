@@ -1,6 +1,7 @@
 import {
   ERROR_CODES,
   type ApplicationStatus,
+  type ApplyToPostingInput,
   type AuthUserDto,
   type CareerLookupsDto,
   type CreatePortfolioItemInput,
@@ -305,6 +306,7 @@ export class CareerService {
       duration: record.duration,
       isPaid: record.isPaid,
       eligibility: record.eligibility,
+      screeningQuestions: record.screeningQuestions,
       deadlineAt: record.deadlineAt.toISOString(),
       allowsDirectOutreach: record.employerAllowsDirectOutreach,
       directContactEmail,
@@ -413,6 +415,7 @@ export class CareerService {
       duration: input.duration ?? null,
       isPaid: input.isPaid,
       eligibility: input.eligibility ?? null,
+      screeningQuestions: input.screeningQuestions ?? [],
       deadlineAt,
       recruitmentEmail: input.recruitmentEmail ?? null,
       status,
@@ -481,6 +484,7 @@ export class CareerService {
       duration: input.duration,
       isPaid: input.isPaid,
       eligibility: input.eligibility,
+      screeningQuestions: input.screeningQuestions,
       deadlineAt,
       recruitmentEmail: input.recruitmentEmail,
       skillIds: input.skillIds,
@@ -674,7 +678,8 @@ export class CareerService {
   async applyToPosting(
     postingId: number,
     student: AuthUserDto,
-    meta: RequestMeta = {}
+    meta: RequestMeta = {},
+    input: Partial<ApplyToPostingInput> = {}
   ): Promise<StudentApplicationDto> {
     const now = this.nowProvider();
     await this.repo.closeExpiredPostings(now);
@@ -705,6 +710,33 @@ export class CareerService {
       );
     }
 
+    const answerMap = new Map(
+      (input.screeningAnswers ?? []).map((a) => [a.questionId, a.answer.trim()])
+    );
+    for (const q of posting.screeningQuestions) {
+      if (q.required) {
+        const ans = answerMap.get(q.questionId);
+        if (!ans) {
+          throw new AppError(
+            400,
+            ERROR_CODES.VALIDATION_ERROR,
+            `Please answer required question: "${q.prompt}"`
+          );
+        }
+      }
+    }
+
+    const normalizedAnswers = (input.screeningAnswers ?? [])
+      .filter((a) => a.answer.trim().length > 0)
+      .map((a) => {
+        const matched = posting.screeningQuestions.find((q) => q.questionId === a.questionId);
+        return {
+          questionId: a.questionId,
+          prompt: matched?.prompt ?? a.prompt ?? a.questionId,
+          answer: a.answer.trim(),
+        };
+      });
+
     const duplicate = await this.repo.findApplicationByPostingAndStudent(
       postingId,
       student.userId
@@ -718,7 +750,10 @@ export class CareerService {
     }
 
     await this.ensureStudentPortfolio(student.userId);
-    const created = await this.repo.createApplication(postingId, student.userId, now);
+    const created = await this.repo.createApplication(postingId, student.userId, now, {
+      applicantDescription: input.applicantDescription?.trim() || null,
+      screeningAnswers: normalizedAnswers,
+    });
 
     await this.auditLogger.log({
       actorId: student.userId,
@@ -769,6 +804,8 @@ export class CareerService {
       location: posting.location,
       deadlineAt: posting.deadlineAt.toISOString(),
       status: created.status,
+      applicantDescription: created.applicantDescription,
+      screeningAnswers: created.screeningAnswers,
       appliedAt: created.appliedAt.toISOString(),
       updatedAt: created.updatedAt.toISOString(),
       interviews: [],
@@ -797,6 +834,8 @@ export class CareerService {
         location: posting.location,
         deadlineAt: posting.deadlineAt.toISOString(),
         status: app.status,
+        applicantDescription: app.applicantDescription,
+        screeningAnswers: app.screeningAnswers,
         appliedAt: app.appliedAt.toISOString(),
         updatedAt: app.updatedAt.toISOString(),
         interviews: interviewsMap.get(app.applicationId) ?? [],
@@ -842,6 +881,8 @@ export class CareerService {
         hasCv: Boolean(portfolio?.cvFilePath),
         skills: portfolio?.skills ?? [],
         status: app.status,
+        applicantDescription: app.applicantDescription,
+        screeningAnswers: app.screeningAnswers,
         appliedAt: app.appliedAt.toISOString(),
         updatedAt: app.updatedAt.toISOString(),
         interviews: interviewsMap.get(app.applicationId) ?? [],

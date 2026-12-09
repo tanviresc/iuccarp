@@ -60,6 +60,7 @@ export async function runMigrations(): Promise<void> {
       port: cfg.port,
       user: cfg.user,
       password: cfg.password,
+      ...(cfg.allowPublicKeyRetrieval ? { allowPublicKeyRetrieval: true } : {}),
       ...(cfg.ssl ? { ssl: cfg.ssl } : {}),
     });
     try {

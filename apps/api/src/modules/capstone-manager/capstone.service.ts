@@ -2,6 +2,7 @@ import {
   DEFAULT_SYSTEM_CONFIG,
   ERROR_CODES,
   SYSTEM_CONFIG_KEYS,
+  type ArchiveCommentDto,
   type ArchiveProjectInput,
   type ArchivedProjectDto,
   type AuthUserDto,
@@ -81,10 +82,129 @@ export class CapstoneService {
     return this.repo.searchArchive(filter);
   }
 
-  async getArchiveById(archiveId: number): Promise<ArchivedProjectDto> {
-    const item = await this.repo.getArchiveById(archiveId);
+  async getArchiveById(archiveId: number, viewerUserId?: number): Promise<ArchivedProjectDto> {
+    const item = await this.repo.getArchiveById(archiveId, viewerUserId);
     if (!item) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Archived project not found');
     return item;
+  }
+
+  async starArchive(
+    archiveId: number,
+    actor: AuthUserDto
+  ): Promise<{ starCount: number; starredByMe: boolean }> {
+    const existing = await this.repo.getArchiveById(archiveId);
+    if (!existing) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Archived project not found');
+    return this.repo.starArchive(archiveId, actor.userId, this.nowProvider());
+  }
+
+  async unstarArchive(
+    archiveId: number,
+    actor: AuthUserDto
+  ): Promise<{ starCount: number; starredByMe: boolean }> {
+    const existing = await this.repo.getArchiveById(archiveId);
+    if (!existing) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Archived project not found');
+    return this.repo.unstarArchive(archiveId, actor.userId);
+  }
+
+  async listArchiveComments(archiveId: number): Promise<ArchiveCommentDto[]> {
+    const existing = await this.repo.getArchiveById(archiveId);
+    if (!existing) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Archived project not found');
+    return this.repo.listArchiveComments(archiveId);
+  }
+
+  async createArchiveComment(
+    archiveId: number,
+    body: string,
+    actor: AuthUserDto,
+    meta: { ipAddress?: string | null; requestId?: string | null } = {}
+  ): Promise<ArchiveCommentDto> {
+    const existing = await this.repo.getArchiveById(archiveId);
+    if (!existing) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Archived project not found');
+
+    const created = await this.repo.createArchiveComment({
+      archiveId,
+      userId: actor.userId,
+      body: body.trim(),
+      now: this.nowProvider(),
+    });
+
+    await this.auditLogger.log({
+      actorId: actor.userId,
+      actorRole: actor.role,
+      action: 'CAPSTONE_ARCHIVE_COMMENT_CREATED',
+      entityType: 'capstone_archive_comment',
+      entityId: String(created.commentId),
+      outcome: 'success',
+      details: { archiveId },
+      ipAddress: meta.ipAddress ?? null,
+      requestId: meta.requestId ?? null,
+    });
+
+    return created;
+  }
+
+  async updateArchiveComment(
+    commentId: number,
+    body: string,
+    actor: AuthUserDto,
+    meta: { ipAddress?: string | null; requestId?: string | null } = {}
+  ): Promise<ArchiveCommentDto> {
+    const existing = await this.repo.getArchiveCommentById(commentId);
+    if (!existing) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Comment not found');
+    if (existing.userId !== actor.userId) {
+      throw new AppError(403, ERROR_CODES.RBAC_FORBIDDEN, 'Only the comment author can edit this comment');
+    }
+
+    const updated = await this.repo.updateArchiveComment(
+      commentId,
+      body.trim(),
+      new Date(Math.max(this.nowProvider().getTime(), Date.parse(existing.createdAt) + 1000))
+    );
+    if (!updated) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Comment not found');
+
+    await this.auditLogger.log({
+      actorId: actor.userId,
+      actorRole: actor.role,
+      action: 'CAPSTONE_ARCHIVE_COMMENT_UPDATED',
+      entityType: 'capstone_archive_comment',
+      entityId: String(commentId),
+      outcome: 'success',
+      details: { archiveId: existing.archiveId },
+      ipAddress: meta.ipAddress ?? null,
+      requestId: meta.requestId ?? null,
+    });
+
+    return updated;
+  }
+
+  async deleteArchiveComment(
+    commentId: number,
+    actor: AuthUserDto,
+    meta: { ipAddress?: string | null; requestId?: string | null } = {}
+  ): Promise<void> {
+    const existing = await this.repo.getArchiveCommentById(commentId);
+    if (!existing) throw new AppError(404, ERROR_CODES.NOT_FOUND, 'Comment not found');
+    if (existing.userId !== actor.userId && actor.role !== 'admin') {
+      throw new AppError(
+        403,
+        ERROR_CODES.RBAC_FORBIDDEN,
+        'Only the comment author or an Admin can delete this comment'
+      );
+    }
+
+    await this.repo.softDeleteArchiveComment(commentId, this.nowProvider());
+
+    await this.auditLogger.log({
+      actorId: actor.userId,
+      actorRole: actor.role,
+      action: 'CAPSTONE_ARCHIVE_COMMENT_DELETED',
+      entityType: 'capstone_archive_comment',
+      entityId: String(commentId),
+      outcome: 'success',
+      details: { archiveId: existing.archiveId, originalAuthorId: existing.userId },
+      ipAddress: meta.ipAddress ?? null,
+      requestId: meta.requestId ?? null,
+    });
   }
 
   // FR-02 & FR-19: Topics

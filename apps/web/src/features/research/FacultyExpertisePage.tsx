@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageHero } from '@/components/ui/PageHero';
 import { useAuth } from '@/features/auth/AuthContext';
 import { apiFetch, ApiError } from '@/lib/api';
 
@@ -78,12 +79,19 @@ export function FacultyExpertisePage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Faculty Research Expertise</h1>
-        <p className="text-sm text-muted-foreground">
-          Explore EWU faculty domains, active investigations, and completed research eligible for student continuation.
-        </p>
-      </div>
+      <PageHero
+        area="research"
+        eyebrow="FACULTY LABS & EXPERTISE"
+        title="Faculty Research Expertise"
+        subtitle="Explore EWU faculty research domains, ongoing investigations, and completed studies open for student continuation."
+        stats={[
+          { label: 'Faculty Profiles', value: String(profiles.length) },
+          {
+            label: 'Domains',
+            value: String(lookupsQuery.data?.domains.length ?? 0),
+          },
+        ]}
+      />
 
       {banner && (
         <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-300">
@@ -169,7 +177,7 @@ export function FacultyExpertisePage() {
                     </div>
                   )}
                 </CardHeader>
-                <CardContent className="grid gap-4 md:grid-cols-2">
+                <CardContent className="space-y-4">
                   <div className="space-y-2">
                     <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       <BookOpen className="h-3.5 w-3.5" />

@@ -10,6 +10,7 @@ export interface ResolvedMysqlConfig {
   user: string;
   password: string;
   database: string;
+  allowPublicKeyRetrieval?: boolean;
   ssl?: {
     minVersion: string;
     rejectUnauthorized: boolean;
@@ -70,12 +71,15 @@ export function resolveMysqlConfig(
     };
   }
 
+  const isLocalhost = host === '127.0.0.1' || host === 'localhost' || host === '::1';
+
   return {
     host,
     port,
     user,
     password,
     database,
+    ...(!ssl && isLocalhost ? { allowPublicKeyRetrieval: true } : {}),
     ...(ssl ? { ssl } : {}),
   };
 }
@@ -91,6 +95,7 @@ export function createDbPool(envSource: Record<string, string | undefined> = pro
     user: cfg.user,
     password: cfg.password,
     database: cfg.database,
+    ...(cfg.allowPublicKeyRetrieval ? { allowPublicKeyRetrieval: true } : {}),
     ...(cfg.ssl ? { ssl: cfg.ssl } : {}),
     waitForConnections: true,
     connectionLimit: envSource.VERCEL === '1' ? 5 : 10,

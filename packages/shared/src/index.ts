@@ -5,5 +5,6 @@ export * from './auth/schemas.js';
 export * from './capstone/schemas.js';
 export * from './career/schemas.js';
 export * from './config/keys.js';
+export * from './feed/schemas.js';
 export * from './i18n/error-codes.js';
 export * from './research/schemas.js';

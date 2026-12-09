@@ -1,13 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" fill="none">
-  <rect width="640" height="320" rx="16" fill="#EEF2FF"/>
-  <rect x="36" y="36" width="568" height="248" rx="14" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="2"/>
-  <rect x="64" y="68" width="90" height="90" rx="16" fill="#4F46E5"/>
-  <path d="M84 102L109 88L134 102L109 116L84 102Z" fill="#FFFFFF"/>
-  <path d="M92 114V130C92 135 100 140 109 140C118 140 126 135 126 130V114L109 123L92 114Z" fill="#C7D2FE"/>
-  <rect x="178" y="74" width="260" height="22" rx="6" fill="#1E1B4B"/>
-  <rect x="178" y="108" width="360" height="14" rx="5" fill="#64748B" fill-opacity="0.45"/>
-  <rect x="178" y="132" width="280" height="14" rx="5" fill="#64748B" fill-opacity="0.3"/>
-  <rect x="64" y="186" width="160" height="64" rx="10" fill="#E0E7FF"/>
-  <rect x="240" y="186" width="160" height="64" rx="10" fill="#E0E7FF"/>
-  <rect x="416" y="186" width="156" height="64" rx="10" fill="#E0E7FF"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" fill="none">
+  <defs>
+    <linearGradient id="bg-cap" x1="0" y1="0" x2="1200" y2="700" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#000055"/>
+      <stop offset="0.55" stop-color="#0A0E5C"/>
+      <stop offset="1" stop-color="#060722"/>
+    </linearGradient>
+    <radialGradient id="glow-cap" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(860 180) rotate(130) scale(460 360)">
+      <stop stop-color="#7B8CFF" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#000055" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="700" fill="url(#bg-cap)"/>
+  <rect width="1200" height="700" fill="url(#glow-cap)"/>
+  <circle cx="910" cy="230" r="180" stroke="#9AA8FF" stroke-opacity="0.22" stroke-width="2"/>
+  <circle cx="910" cy="230" r="115" stroke="#D5DBFF" stroke-opacity="0.28" stroke-width="2"/>
+  <path d="M120 560C280 420 440 440 610 510C780 580 950 510 1090 360" stroke="#A5B4FC" stroke-opacity="0.35" stroke-width="3"/>
+  <path d="M120 620C320 490 500 520 680 570C850 615 990 565 1110 440" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2"/>
+  <rect x="110" y="130" width="96" height="96" rx="24" fill="#E6E8FF" fill-opacity="0.12" stroke="#E6E8FF" stroke-opacity="0.25"/>
+  <path d="M158 154L190 170L158 186L126 170L158 154Z" fill="#E6E8FF"/>
+  <path d="M138 178V195C138 201 147 206 158 206C169 206 178 201 178 195V178" stroke="#E6E8FF" stroke-width="3" stroke-linecap="round"/>
 </svg>

@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageHero } from '@/components/ui/PageHero';
 import { useAuth } from '@/features/auth/AuthContext';
 import { apiFetch, ApiError } from '@/lib/api';
 
@@ -92,43 +93,60 @@ export function ResearchOpeningsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Research Assistant Openings</h1>
-          <p className="text-sm text-muted-foreground">
-            Apply to open faculty PI lab positions (server-time deadlines) and track your RA & continuation requests.
-          </p>
-        </div>
-
-        {isStudent && (
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant={tab === 'openings' ? 'default' : 'outline'}
-              onClick={() => setTab('openings')}
-            >
-              Open Positions
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={tab === 'applications' ? 'default' : 'outline'}
-              onClick={() => setTab('applications')}
-            >
-              My RA Applications ({myApps.length})
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant={tab === 'continuations' ? 'default' : 'outline'}
-              onClick={() => setTab('continuations')}
-            >
-              Continuation Requests ({myContinuations.length})
-            </Button>
-          </div>
-        )}
-      </div>
+      <PageHero
+        area="research"
+        eyebrow="LABS & RESEARCH OPENINGS"
+        title="Research Assistant Openings"
+        subtitle="Apply to open faculty PI lab positions, submit statements of interest, and track RA & continuation requests."
+        stats={[
+          { label: 'Open Positions', value: String(openings.length) },
+          ...(isStudent
+            ? [
+                { label: 'My RA Applications', value: String(myApps.length) },
+                { label: 'Continuation Requests', value: String(myContinuations.length) },
+              ]
+            : []),
+        ]}
+        actions={
+          isStudent ? (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                onClick={() => setTab('openings')}
+                className={
+                  tab === 'openings'
+                    ? 'rounded-full bg-white text-[#000055] hover:bg-indigo-50'
+                    : 'rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white'
+                }
+              >
+                Open Positions
+              </Button>
+              <Button
+                type="button"
+                onClick={() => setTab('applications')}
+                className={
+                  tab === 'applications'
+                    ? 'rounded-full bg-white text-[#000055] hover:bg-indigo-50'
+                    : 'rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white'
+                }
+              >
+                My RA Applications ({myApps.length})
+              </Button>
+              <Button
+                type="button"
+                onClick={() => setTab('continuations')}
+                className={
+                  tab === 'continuations'
+                    ? 'rounded-full bg-white text-[#000055] hover:bg-indigo-50'
+                    : 'rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white'
+                }
+              >
+                Continuation Requests ({myContinuations.length})
+              </Button>
+            </div>
+          ) : undefined
+        }
+      />
 
       {banner && (
         <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-300">
@@ -183,7 +201,7 @@ export function ResearchOpeningsPage() {
               </CardContent>
             </Card>
           ) : (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="space-y-4">
               {openings.map((op) => (
                 <Card key={op.openingId} className="flex flex-col justify-between">
                   <CardHeader>

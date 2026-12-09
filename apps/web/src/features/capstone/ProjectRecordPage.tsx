@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { PageHero } from '@/components/ui/PageHero';
 import { useAuth } from '@/features/auth/AuthContext';
 import { apiFetch, apiUploadFetch, ApiError } from '@/lib/api';
 
@@ -96,19 +97,29 @@ export function ProjectRecordPage() {
 
   return (
     <div className="space-y-6">
+      <PageHero
+        area="capstone"
+        eyebrow={`PROJECT RECORD · ${team.name.toUpperCase()}`}
+        title={proposal.title}
+        subtitle={`Supervisor: ${proposal.supervisorName} · Team: ${team.members
+          .map((m) => m.fullName)
+          .join(', ')}`}
+        stats={[
+          { label: 'Proposal Status', value: proposal.status },
+          { label: 'Milestones', value: String(milestones.length) },
+          {
+            label: 'Completed / Reviewed',
+            value: String(
+              milestones.filter((m) => m.status === 'submitted' || m.status === 'reviewed').length
+            ),
+          },
+        ]}
+      />
       <Card>
         <CardHeader>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge>{proposal.status}</Badge>
-            <Badge variant="outline">{team.name}</Badge>
-          </div>
-          <CardTitle>{proposal.title}</CardTitle>
-          <CardDescription>
-            Supervisor: {proposal.supervisorName} · Members:{' '}
-            {team.members.map((m) => m.fullName).join(', ')}
-          </CardDescription>
+          <CardTitle className="text-base">Project Abstract</CardTitle>
         </CardHeader>
-        <CardContent className="text-sm text-muted-foreground">
+        <CardContent className="text-sm leading-relaxed text-muted-foreground">
           {proposal.abstract}
         </CardContent>
       </Card>

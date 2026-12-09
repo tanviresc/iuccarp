@@ -5,6 +5,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageHero } from '@/components/ui/PageHero';
 import { apiFetch, ApiError } from '@/lib/api';
 
 export function PortfolioViewPage() {
@@ -51,19 +52,21 @@ export function PortfolioViewPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{portfolio.studentName}</h1>
-          <p className="text-sm text-muted-foreground">
-            {portfolio.universityId ? `ID: ${portfolio.universityId} • ` : ''}
-            {portfolio.departmentName ?? 'East West University'}
-            {portfolio.admissionTerm ? ` • ${portfolio.admissionTerm}` : ''}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Badge variant="outline">{portfolio.visibility.replace('_', ' ')}</Badge>
-          {portfolio.hasCv && (
-            <Button asChild size="sm">
+      <PageHero
+        area="career"
+        eyebrow="STUDENT PORTFOLIO"
+        title={portfolio.studentName}
+        subtitle={`${portfolio.universityId ? `ID: ${portfolio.universityId} · ` : ''}${
+          portfolio.departmentName ?? 'East West University'
+        }${portfolio.admissionTerm ? ` · ${portfolio.admissionTerm}` : ''}`}
+        stats={[
+          { label: 'Visibility', value: portfolio.visibility.replace('_', ' ') },
+          { label: 'Skills', value: String(portfolio.skills.length) },
+          { label: 'Portfolio Items', value: String(portfolio.items.length) },
+        ]}
+        actions={
+          portfolio.hasCv ? (
+            <Button asChild className="rounded-full bg-white text-[#000055] hover:bg-indigo-50">
               <a
                 href={`/api/v1/career/portfolios/${portfolio.studentId}/cv`}
                 target="_blank"
@@ -73,9 +76,9 @@ export function PortfolioViewPage() {
                 Download CV (PDF)
               </a>
             </Button>
-          )}
-        </div>
-      </div>
+          ) : undefined
+        }
+      />
 
       <Card>
         <CardHeader>
@@ -93,7 +96,7 @@ export function PortfolioViewPage() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="space-y-4">
         {portfolio.items.map((item) => (
           <Card key={item.itemId}>
             <CardHeader>

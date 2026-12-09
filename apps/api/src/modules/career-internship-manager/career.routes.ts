@@ -4,6 +4,7 @@ import {
   ERROR_CODES,
   POSTING_TYPE_ENUM,
   WORK_MODE_ENUM,
+  applyToPostingSchema,
   createPortfolioItemSchema,
   createPostingSchema,
   scheduleInterviewSchema,
@@ -405,10 +406,23 @@ export function createCareerRouter(deps: {
     async (req, res, next) => {
       try {
         const postingId = parsePositiveInt(req.params.postingId, 'postingId');
-        const application = await careerService.applyToPosting(postingId, req.auth!.user, {
-          ipAddress: req.ip ?? null,
-          requestId: req.requestId ?? null,
-        });
+        const parsed = applyToPostingSchema.safeParse(req.body ?? {});
+        if (!parsed.success) {
+          throw new AppError(
+            400,
+            ERROR_CODES.VALIDATION_ERROR,
+            parsed.error.issues[0]?.message ?? 'Invalid application payload'
+          );
+        }
+        const application = await careerService.applyToPosting(
+          postingId,
+          req.auth!.user,
+          {
+            ipAddress: req.ip ?? null,
+            requestId: req.requestId ?? null,
+          },
+          parsed.data
+        );
         res.status(201).json({ application });
       } catch (err) {
         next(err);

@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageHero } from '@/components/ui/PageHero';
 import { useAuth } from '@/features/auth/AuthContext';
 import { apiFetch, ApiError } from '@/lib/api';
 
@@ -106,34 +107,43 @@ export function AlumniDirectoryPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Alumni Directory & Community Feed</h1>
-          <p className="text-sm text-muted-foreground">
-            Connect with verified EWU alumni. Only fields permitted by each alumnus's privacy toggles are shown.
-          </p>
-        </div>
-
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant={tab === 'directory' ? 'default' : 'outline'}
-            onClick={() => setTab('directory')}
-          >
-            <Users className="mr-1.5 h-4 w-4" />
-            Verified Directory
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant={tab === 'feed' ? 'default' : 'outline'}
-            onClick={() => setTab('feed')}
-          >
-            Community Feed
-          </Button>
-        </div>
-      </div>
+      <PageHero
+        area="alumni"
+        eyebrow="ALUMNI NETWORK"
+        title="Alumni Directory & Community Feed"
+        subtitle="Connect with verified EWU alumni across industry and academia. Only fields permitted by each alumnus's privacy settings are shown."
+        stats={[
+          { label: 'Verified Alumni Shown', value: String(alumniList.length) },
+          { label: 'Community Posts', value: String(feedList.length) },
+        ]}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              onClick={() => setTab('directory')}
+              className={
+                tab === 'directory'
+                  ? 'rounded-full bg-white text-[#000055] hover:bg-indigo-50'
+                  : 'rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white'
+              }
+            >
+              <Users className="mr-1.5 h-4 w-4" />
+              Verified Directory
+            </Button>
+            <Button
+              type="button"
+              onClick={() => setTab('feed')}
+              className={
+                tab === 'feed'
+                  ? 'rounded-full bg-white text-[#000055] hover:bg-indigo-50'
+                  : 'rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white'
+              }
+            >
+              Community Feed
+            </Button>
+          </div>
+        }
+      />
 
       {banner && (
         <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-300">
@@ -217,7 +227,7 @@ export function AlumniDirectoryPage() {
               </CardContent>
             </Card>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-4">
               {alumniList.map((a) => (
                 <Card key={a.userId}>
                   <CardHeader className="flex flex-row items-start justify-between gap-3">

@@ -9,6 +9,8 @@ import {
   type PortfolioVisibility,
   type PostingStatus,
   type PostingType,
+  type ScreeningAnswerDto,
+  type ScreeningQuestionDto,
   type SkillDto,
   type UpdatePortfolioItemInput,
   type WorkMode,
@@ -52,6 +54,7 @@ export interface PostingRecord {
   duration: string | null;
   isPaid: boolean;
   eligibility: string | null;
+  screeningQuestions: ScreeningQuestionDto[];
   deadlineAt: Date;
   recruitmentEmail: string | null;
   status: PostingStatus;
@@ -67,6 +70,8 @@ export interface ApplicationRecord {
   postingId: number;
   studentId: number;
   status: ApplicationStatus;
+  applicantDescription: string | null;
+  screeningAnswers: ScreeningAnswerDto[];
   appliedAt: Date;
   updatedAt: Date;
 }
@@ -97,6 +102,7 @@ export interface CreatePostingRecordInput {
   duration: string | null;
   isPaid: boolean;
   eligibility: string | null;
+  screeningQuestions?: ScreeningQuestionDto[];
   deadlineAt: Date;
   recruitmentEmail: string | null;
   status: PostingStatus;
@@ -114,6 +120,7 @@ export interface UpdatePostingRecordInput {
   duration?: string | null;
   isPaid?: boolean;
   eligibility?: string | null;
+  screeningQuestions?: ScreeningQuestionDto[];
   deadlineAt?: Date;
   recruitmentEmail?: string | null;
   skillIds?: number[];
@@ -159,7 +166,15 @@ export interface CareerRepository {
     reviewedAt: Date | null
   ): Promise<PostingRecord | null>;
 
-  createApplication(postingId: number, studentId: number, now: Date): Promise<ApplicationRecord>;
+  createApplication(
+    postingId: number,
+    studentId: number,
+    now: Date,
+    details?: {
+      applicantDescription?: string | null;
+      screeningAnswers?: ScreeningAnswerDto[];
+    }
+  ): Promise<ApplicationRecord>;
   getApplicationById(applicationId: number): Promise<ApplicationRecord | null>;
   findApplicationByPostingAndStudent(
     postingId: number,
@@ -185,6 +200,32 @@ function formatDateOnly(val: string | Date | null | undefined): string | null {
   if (!val) return null;
   if (typeof val === 'string') return val.slice(0, 10);
   return val.toISOString().slice(0, 10);
+}
+
+function parseJsonArray<T>(raw: unknown): T[] {
+  if (Array.isArray(raw)) return raw as T[];
+  if (typeof raw === 'string' && raw.trim()) {
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as T[]) : [];
+    } catch {
+      return [];
+    }
+  }
+  return [];
+}
+
+function toApplicationRecord(row: typeof schema.application.$inferSelect): ApplicationRecord {
+  return {
+    applicationId: row.applicationId,
+    postingId: row.postingId,
+    studentId: row.studentId,
+    status: row.status,
+    applicantDescription: row.applicantDescription ?? null,
+    screeningAnswers: parseJsonArray<ScreeningAnswerDto>(row.screeningAnswersJson),
+    appliedAt: row.appliedAt,
+    updatedAt: row.updatedAt,
+  };
 }
 
 function isMysqlDuplicateError(err: unknown): boolean {
@@ -522,6 +563,7 @@ export class DrizzleCareerRepository implements CareerRepository {
       duration: p.duration ?? null,
       isPaid: Boolean(p.isPaid),
       eligibility: p.eligibility ?? null,
+      screeningQuestions: parseJsonArray<ScreeningQuestionDto>(p.screeningQuestionsJson),
       deadlineAt: p.deadlineAt,
       recruitmentEmail: p.recruitmentEmail ?? null,
       status: p.status,
@@ -593,6 +635,10 @@ export class DrizzleCareerRepository implements CareerRepository {
         duration: input.duration,
         isPaid: input.isPaid,
         eligibility: input.eligibility,
+        screeningQuestionsJson:
+          input.screeningQuestions && input.screeningQuestions.length > 0
+            ? input.screeningQuestions
+            : null,
         deadlineAt: input.deadlineAt,
         recruitmentEmail: input.recruitmentEmail,
         status: input.status,
@@ -636,6 +682,14 @@ export class DrizzleCareerRepository implements CareerRepository {
           isPaid: patch.isPaid !== undefined ? patch.isPaid : existing.isPaid,
           eligibility:
             patch.eligibility !== undefined ? patch.eligibility : existing.eligibility,
+          screeningQuestionsJson:
+            patch.screeningQuestions !== undefined
+              ? patch.screeningQuestions.length > 0
+                ? patch.screeningQuestions
+                : null
+              : existing.screeningQuestions.length > 0
+                ? existing.screeningQuestions
+                : null,
           deadlineAt: patch.deadlineAt ?? existing.deadlineAt,
           recruitmentEmail:
             patch.recruitmentEmail !== undefined
@@ -675,13 +729,22 @@ export class DrizzleCareerRepository implements CareerRepository {
   async createApplication(
     postingId: number,
     studentId: number,
-    now: Date
+    now: Date,
+    details?: {
+      applicantDescription?: string | null;
+      screeningAnswers?: ScreeningAnswerDto[];
+    }
   ): Promise<ApplicationRecord> {
     try {
       const [res] = await this.db.insert(schema.application).values({
         postingId,
         studentId,
         status: 'applied',
+        applicantDescription: details?.applicantDescription?.trim() || null,
+        screeningAnswersJson:
+          details?.screeningAnswers && details.screeningAnswers.length > 0
+            ? details.screeningAnswers
+            : null,
         appliedAt: now,
         updatedAt: now,
       });
@@ -706,7 +769,7 @@ export class DrizzleCareerRepository implements CareerRepository {
       .from(schema.application)
       .where(eq(schema.application.applicationId, applicationId))
       .limit(1);
-    return row ?? null;
+    return row ? toApplicationRecord(row) : null;
   }
 
   async findApplicationByPostingAndStudent(
@@ -723,7 +786,7 @@ export class DrizzleCareerRepository implements CareerRepository {
         )
       )
       .limit(1);
-    return row ?? null;
+    return row ? toApplicationRecord(row) : null;
   }
 
   async hasStudentAppliedToEmployer(studentId: number, employerId: number): Promise<boolean> {
@@ -742,19 +805,21 @@ export class DrizzleCareerRepository implements CareerRepository {
   }
 
   async listApplicationsByStudent(studentId: number): Promise<ApplicationRecord[]> {
-    return this.db
+    const rows = await this.db
       .select()
       .from(schema.application)
       .where(eq(schema.application.studentId, studentId))
       .orderBy(desc(schema.application.appliedAt));
+    return rows.map(toApplicationRecord);
   }
 
   async listApplicationsByPosting(postingId: number): Promise<ApplicationRecord[]> {
-    return this.db
+    const rows = await this.db
       .select()
       .from(schema.application)
       .where(eq(schema.application.postingId, postingId))
       .orderBy(desc(schema.application.appliedAt));
+    return rows.map(toApplicationRecord);
   }
 
   async updateApplicationStatus(
@@ -909,6 +974,7 @@ export class InMemoryCareerRepository implements CareerRepository {
       duration: string | null;
       isPaid: boolean;
       eligibility: string | null;
+      screeningQuestions: ScreeningQuestionDto[];
       deadlineAt: Date;
       recruitmentEmail: string | null;
       status: PostingStatus;
@@ -1115,6 +1181,7 @@ export class InMemoryCareerRepository implements CareerRepository {
       duration: p.duration,
       isPaid: p.isPaid,
       eligibility: p.eligibility,
+      screeningQuestions: [...p.screeningQuestions],
       deadlineAt: p.deadlineAt,
       recruitmentEmail: p.recruitmentEmail,
       status: p.status,
@@ -1162,6 +1229,7 @@ export class InMemoryCareerRepository implements CareerRepository {
       duration: input.duration,
       isPaid: input.isPaid,
       eligibility: input.eligibility,
+      screeningQuestions: [...(input.screeningQuestions ?? [])],
       deadlineAt: input.deadlineAt,
       recruitmentEmail: input.recruitmentEmail,
       status: input.status,
@@ -1190,6 +1258,9 @@ export class InMemoryCareerRepository implements CareerRepository {
     if (patch.duration !== undefined) p.duration = patch.duration;
     if (patch.isPaid !== undefined) p.isPaid = patch.isPaid;
     if (patch.eligibility !== undefined) p.eligibility = patch.eligibility;
+    if (patch.screeningQuestions !== undefined) {
+      p.screeningQuestions = [...patch.screeningQuestions];
+    }
     if (patch.deadlineAt !== undefined) p.deadlineAt = patch.deadlineAt;
     if (patch.recruitmentEmail !== undefined) p.recruitmentEmail = patch.recruitmentEmail;
     if (patch.skillIds !== undefined) p.skillIds = [...new Set(patch.skillIds)];
@@ -1214,7 +1285,11 @@ export class InMemoryCareerRepository implements CareerRepository {
   async createApplication(
     postingId: number,
     studentId: number,
-    now: Date
+    now: Date,
+    details?: {
+      applicantDescription?: string | null;
+      screeningAnswers?: ScreeningAnswerDto[];
+    }
   ): Promise<ApplicationRecord> {
     const dup = await this.findApplicationByPostingAndStudent(postingId, studentId);
     if (dup) {
@@ -1230,6 +1305,8 @@ export class InMemoryCareerRepository implements CareerRepository {
       postingId,
       studentId,
       status: 'applied',
+      applicantDescription: details?.applicantDescription?.trim() || null,
+      screeningAnswers: [...(details?.screeningAnswers ?? [])],
       appliedAt: now,
       updatedAt: now,
     };

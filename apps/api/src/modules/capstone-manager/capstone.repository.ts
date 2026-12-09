@@ -1,5 +1,6 @@
-import { and, asc, desc, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
 import type {
+  ArchiveCommentDto,
   ArchivedProjectDto,
   CapstoneLookupsDto,
   CapstoneTopicDto,
@@ -31,12 +32,36 @@ export interface ArchiveSearchFilter {
   supervisorId?: number;
   year?: number;
   q?: string;
+  viewerUserId?: number;
 }
 
 export interface CapstoneRepository {
   getLookups(proposalDeadlineAt: string): Promise<CapstoneLookupsDto>;
   searchArchive(filter: ArchiveSearchFilter): Promise<ArchivedProjectDto[]>;
-  getArchiveById(archiveId: number): Promise<ArchivedProjectDto | null>;
+  getArchiveById(archiveId: number, viewerUserId?: number): Promise<ArchivedProjectDto | null>;
+  starArchive(
+    archiveId: number,
+    userId: number,
+    createdAt: Date
+  ): Promise<{ starCount: number; starredByMe: boolean }>;
+  unstarArchive(
+    archiveId: number,
+    userId: number
+  ): Promise<{ starCount: number; starredByMe: boolean }>;
+  listArchiveComments(archiveId: number): Promise<ArchiveCommentDto[]>;
+  getArchiveCommentById(commentId: number): Promise<ArchiveCommentDto | null>;
+  createArchiveComment(input: {
+    archiveId: number;
+    userId: number;
+    body: string;
+    now: Date;
+  }): Promise<ArchiveCommentDto>;
+  updateArchiveComment(
+    commentId: number,
+    body: string,
+    now: Date
+  ): Promise<ArchiveCommentDto | null>;
+  softDeleteArchiveComment(commentId: number, deletedAt: Date): Promise<boolean>;
   createArchivedProject(input: {
     proposalId: number | null;
     title: string;
@@ -197,7 +222,8 @@ export class DrizzleCapstoneRepository implements CapstoneRepository {
   }
 
   private async hydrateArchives(
-    rows: Array<typeof schema.archivedProject.$inferSelect>
+    rows: Array<typeof schema.archivedProject.$inferSelect>,
+    viewerUserId?: number
   ): Promise<ArchivedProjectDto[]> {
     if (rows.length === 0) return [];
     const archiveIds = rows.map((r) => r.archiveId);
@@ -227,6 +253,40 @@ export class DrizzleCapstoneRepository implements CapstoneRepository {
       techByArchive.set(link.archiveId, list);
     }
 
+    const starRows = await this.db
+      .select({
+        archiveId: schema.capstoneArchiveStar.archiveId,
+        userId: schema.capstoneArchiveStar.userId,
+      })
+      .from(schema.capstoneArchiveStar)
+      .where(inArray(schema.capstoneArchiveStar.archiveId, archiveIds));
+
+    const starCountByArchive = new Map<number, number>();
+    const starredByViewer = new Set<number>();
+    for (const s of starRows) {
+      starCountByArchive.set(s.archiveId, (starCountByArchive.get(s.archiveId) ?? 0) + 1);
+      if (viewerUserId !== undefined && s.userId === viewerUserId) {
+        starredByViewer.add(s.archiveId);
+      }
+    }
+
+    const commentRows = await this.db
+      .select({
+        archiveId: schema.capstoneArchiveComment.archiveId,
+      })
+      .from(schema.capstoneArchiveComment)
+      .where(
+        and(
+          inArray(schema.capstoneArchiveComment.archiveId, archiveIds),
+          isNull(schema.capstoneArchiveComment.deletedAt)
+        )
+      );
+
+    const commentCountByArchive = new Map<number, number>();
+    for (const c of commentRows) {
+      commentCountByArchive.set(c.archiveId, (commentCountByArchive.get(c.archiveId) ?? 0) + 1);
+    }
+
     return rows.map((r) => ({
       archiveId: r.archiveId,
       proposalId: r.proposalId,
@@ -246,6 +306,9 @@ export class DrizzleCapstoneRepository implements CapstoneRepository {
       technologies: techByArchive.get(r.archiveId) ?? [],
       archivedBy: r.archivedBy,
       archivedAt: r.archivedAt.toISOString(),
+      starCount: starCountByArchive.get(r.archiveId) ?? 0,
+      starredByMe: viewerUserId !== undefined ? starredByViewer.has(r.archiveId) : false,
+      commentCount: commentCountByArchive.get(r.archiveId) ?? 0,
     }));
   }
 
@@ -280,17 +343,167 @@ export class DrizzleCapstoneRepository implements CapstoneRepository {
       .where(conditions.length > 0 ? and(...conditions) : undefined)
       .orderBy(desc(schema.archivedProject.projectYear), desc(schema.archivedProject.archiveId));
 
-    return this.hydrateArchives(rows);
+    return this.hydrateArchives(rows, filter.viewerUserId);
   }
 
-  async getArchiveById(archiveId: number): Promise<ArchivedProjectDto | null> {
+  async getArchiveById(archiveId: number, viewerUserId?: number): Promise<ArchivedProjectDto | null> {
     const rows = await this.db
       .select()
       .from(schema.archivedProject)
       .where(eq(schema.archivedProject.archiveId, archiveId))
       .limit(1);
-    const hydrated = await this.hydrateArchives(rows);
+    const hydrated = await this.hydrateArchives(rows, viewerUserId);
     return hydrated[0] ?? null;
+  }
+
+  async starArchive(
+    archiveId: number,
+    userId: number,
+    createdAt: Date
+  ): Promise<{ starCount: number; starredByMe: boolean }> {
+    await this.db
+      .insert(schema.capstoneArchiveStar)
+      .values({ archiveId, userId, createdAt })
+      .onDuplicateKeyUpdate({ set: { archiveId } });
+
+    const rows = await this.db
+      .select({ userId: schema.capstoneArchiveStar.userId })
+      .from(schema.capstoneArchiveStar)
+      .where(eq(schema.capstoneArchiveStar.archiveId, archiveId));
+    return {
+      starCount: rows.length,
+      starredByMe: rows.some((r) => r.userId === userId),
+    };
+  }
+
+  async unstarArchive(
+    archiveId: number,
+    userId: number
+  ): Promise<{ starCount: number; starredByMe: boolean }> {
+    await this.db
+      .delete(schema.capstoneArchiveStar)
+      .where(
+        and(
+          eq(schema.capstoneArchiveStar.archiveId, archiveId),
+          eq(schema.capstoneArchiveStar.userId, userId)
+        )
+      );
+
+    const rows = await this.db
+      .select({ userId: schema.capstoneArchiveStar.userId })
+      .from(schema.capstoneArchiveStar)
+      .where(eq(schema.capstoneArchiveStar.archiveId, archiveId));
+    return {
+      starCount: rows.length,
+      starredByMe: rows.some((r) => r.userId === userId),
+    };
+  }
+
+  private toArchiveCommentDto(row: {
+    comment: typeof schema.capstoneArchiveComment.$inferSelect;
+    authorName: string;
+    authorRole: string;
+  }): ArchiveCommentDto {
+    const c = row.comment;
+    return {
+      commentId: c.commentId,
+      archiveId: c.archiveId,
+      userId: c.userId,
+      authorName: row.authorName,
+      authorRole: row.authorRole,
+      body: c.body,
+      createdAt: c.createdAt.toISOString(),
+      updatedAt: c.updatedAt.toISOString(),
+      isEdited: c.updatedAt.getTime() > c.createdAt.getTime(),
+    };
+  }
+
+  async listArchiveComments(archiveId: number): Promise<ArchiveCommentDto[]> {
+    const rows = await this.db
+      .select({
+        comment: schema.capstoneArchiveComment,
+        authorName: schema.user.fullName,
+        authorRole: schema.user.role,
+      })
+      .from(schema.capstoneArchiveComment)
+      .innerJoin(schema.user, eq(schema.capstoneArchiveComment.userId, schema.user.userId))
+      .where(
+        and(
+          eq(schema.capstoneArchiveComment.archiveId, archiveId),
+          isNull(schema.capstoneArchiveComment.deletedAt)
+        )
+      )
+      .orderBy(asc(schema.capstoneArchiveComment.createdAt), asc(schema.capstoneArchiveComment.commentId));
+
+    return rows.map((r) => this.toArchiveCommentDto(r));
+  }
+
+  async getArchiveCommentById(commentId: number): Promise<ArchiveCommentDto | null> {
+    const rows = await this.db
+      .select({
+        comment: schema.capstoneArchiveComment,
+        authorName: schema.user.fullName,
+        authorRole: schema.user.role,
+      })
+      .from(schema.capstoneArchiveComment)
+      .innerJoin(schema.user, eq(schema.capstoneArchiveComment.userId, schema.user.userId))
+      .where(
+        and(
+          eq(schema.capstoneArchiveComment.commentId, commentId),
+          isNull(schema.capstoneArchiveComment.deletedAt)
+        )
+      )
+      .limit(1);
+    return rows[0] ? this.toArchiveCommentDto(rows[0]) : null;
+  }
+
+  async createArchiveComment(input: {
+    archiveId: number;
+    userId: number;
+    body: string;
+    now: Date;
+  }): Promise<ArchiveCommentDto> {
+    const [res] = await this.db.insert(schema.capstoneArchiveComment).values({
+      archiveId: input.archiveId,
+      userId: input.userId,
+      body: input.body,
+      createdAt: input.now,
+      updatedAt: input.now,
+      deletedAt: null,
+    });
+    const created = await this.getArchiveCommentById(res.insertId);
+    if (!created) throw new Error('Failed to load created archive comment');
+    return created;
+  }
+
+  async updateArchiveComment(
+    commentId: number,
+    body: string,
+    now: Date
+  ): Promise<ArchiveCommentDto | null> {
+    await this.db
+      .update(schema.capstoneArchiveComment)
+      .set({ body, updatedAt: now })
+      .where(
+        and(
+          eq(schema.capstoneArchiveComment.commentId, commentId),
+          isNull(schema.capstoneArchiveComment.deletedAt)
+        )
+      );
+    return this.getArchiveCommentById(commentId);
+  }
+
+  async softDeleteArchiveComment(commentId: number, deletedAt: Date): Promise<boolean> {
+    const [res] = await this.db
+      .update(schema.capstoneArchiveComment)
+      .set({ deletedAt })
+      .where(
+        and(
+          eq(schema.capstoneArchiveComment.commentId, commentId),
+          isNull(schema.capstoneArchiveComment.deletedAt)
+        )
+      );
+    return res.affectedRows > 0;
   }
 
   async createArchivedProject(input: {
@@ -1007,8 +1220,11 @@ export class InMemoryCapstoneRepository implements CapstoneRepository {
   private readonly proposals: ProposalDto[] = [];
   private readonly milestones: MilestoneDto[] = [];
   private readonly files: Array<SubmissionFileDto & { storagePath: string; proposalId: number }> = [];
+  private readonly archiveStars = new Map<number, Set<number>>();
+  private readonly archiveComments: Array<ArchiveCommentDto & { deletedAt: string | null }> = [];
 
   private nextArchiveId = 1;
+  private nextArchiveCommentId = 1;
   private nextTopicId = 1;
   private nextIdeaId = 1;
   private nextCommentId = 1;
@@ -1100,6 +1316,19 @@ export class InMemoryCapstoneRepository implements CapstoneRepository {
     };
   }
 
+  private enrichInMemArchive(a: ArchivedProjectDto, viewerUserId?: number): ArchivedProjectDto {
+    const stars = this.archiveStars.get(a.archiveId);
+    const commentCount = this.archiveComments.filter(
+      (c) => c.archiveId === a.archiveId && c.deletedAt === null
+    ).length;
+    return {
+      ...a,
+      starCount: stars?.size ?? 0,
+      starredByMe: viewerUserId !== undefined ? Boolean(stars?.has(viewerUserId)) : false,
+      commentCount,
+    };
+  }
+
   async searchArchive(filter: ArchiveSearchFilter): Promise<ArchivedProjectDto[]> {
     return this.archives
       .filter((a) => {
@@ -1119,11 +1348,98 @@ export class InMemoryCapstoneRepository implements CapstoneRepository {
         }
         return true;
       })
-      .sort((a, b) => b.projectYear - a.projectYear || b.archiveId - a.archiveId);
+      .sort((a, b) => b.projectYear - a.projectYear || b.archiveId - a.archiveId)
+      .map((a) => this.enrichInMemArchive(a, filter.viewerUserId));
   }
 
-  async getArchiveById(archiveId: number): Promise<ArchivedProjectDto | null> {
-    return this.archives.find((a) => a.archiveId === archiveId) ?? null;
+  async getArchiveById(archiveId: number, viewerUserId?: number): Promise<ArchivedProjectDto | null> {
+    const found = this.archives.find((a) => a.archiveId === archiveId);
+    return found ? this.enrichInMemArchive(found, viewerUserId) : null;
+  }
+
+  async starArchive(
+    archiveId: number,
+    userId: number,
+    _createdAt: Date
+  ): Promise<{ starCount: number; starredByMe: boolean }> {
+    const set = this.archiveStars.get(archiveId) ?? new Set<number>();
+    set.add(userId);
+    this.archiveStars.set(archiveId, set);
+    return { starCount: set.size, starredByMe: true };
+  }
+
+  async unstarArchive(
+    archiveId: number,
+    userId: number
+  ): Promise<{ starCount: number; starredByMe: boolean }> {
+    const set = this.archiveStars.get(archiveId);
+    set?.delete(userId);
+    return { starCount: set?.size ?? 0, starredByMe: false };
+  }
+
+  async listArchiveComments(archiveId: number): Promise<ArchiveCommentDto[]> {
+    return this.archiveComments
+      .filter((c) => c.archiveId === archiveId && c.deletedAt === null)
+      .map(({ deletedAt: _d, ...rest }) => rest);
+  }
+
+  async getArchiveCommentById(commentId: number): Promise<ArchiveCommentDto | null> {
+    const found = this.archiveComments.find(
+      (c) => c.commentId === commentId && c.deletedAt === null
+    );
+    if (!found) return null;
+    const { deletedAt: _d, ...rest } = found;
+    return rest;
+  }
+
+  async createArchiveComment(input: {
+    archiveId: number;
+    userId: number;
+    body: string;
+    now: Date;
+  }): Promise<ArchiveCommentDto> {
+    const author = this.userNames.get(input.userId);
+    const iso = input.now.toISOString();
+    const record: ArchiveCommentDto & { deletedAt: string | null } = {
+      commentId: this.nextArchiveCommentId++,
+      archiveId: input.archiveId,
+      userId: input.userId,
+      authorName: author?.fullName ?? 'Member',
+      authorRole: author?.role ?? 'student',
+      body: input.body,
+      createdAt: iso,
+      updatedAt: iso,
+      isEdited: false,
+      deletedAt: null,
+    };
+    this.archiveComments.push(record);
+    const { deletedAt: _d, ...dto } = record;
+    return dto;
+  }
+
+  async updateArchiveComment(
+    commentId: number,
+    body: string,
+    now: Date
+  ): Promise<ArchiveCommentDto | null> {
+    const found = this.archiveComments.find(
+      (c) => c.commentId === commentId && c.deletedAt === null
+    );
+    if (!found) return null;
+    found.body = body;
+    found.updatedAt = now.toISOString();
+    found.isEdited = true;
+    const { deletedAt: _d, ...dto } = found;
+    return dto;
+  }
+
+  async softDeleteArchiveComment(commentId: number, deletedAt: Date): Promise<boolean> {
+    const found = this.archiveComments.find(
+      (c) => c.commentId === commentId && c.deletedAt === null
+    );
+    if (!found) return false;
+    found.deletedAt = deletedAt.toISOString();
+    return true;
   }
 
   async createArchivedProject(input: {

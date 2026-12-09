@@ -3,6 +3,7 @@ import type { AdminAnalyticsDto } from '@iuccarp/shared';
 import { BarChart3, Briefcase, GraduationCap, Microscope, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { PageHero } from '@/components/ui/PageHero';
 import { apiFetch } from '@/lib/api';
 
 export function AdminAnalyticsPage() {
@@ -15,12 +16,11 @@ export function AdminAnalyticsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Career Office Analytics Dashboard</h1>
-        <p className="text-sm text-muted-foreground">
-          Live database counts across accounts, capstones, career placements, alumni distribution, and departmental research output.
-        </p>
-      </div>
+      <PageHero
+        eyebrow="INSTITUTIONAL TELEMETRY"
+        title="Career Office Analytics Dashboard"
+        subtitle="Live database counts across accounts, capstones, career placements, alumni distribution, and departmental research output."
+      />
 
       {analyticsQuery.isLoading || !s ? (
         <p className="text-sm text-muted-foreground">Loading portal analytics...</p>

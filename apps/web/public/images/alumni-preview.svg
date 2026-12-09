@@ -1,13 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" fill="none">
-  <rect width="640" height="320" rx="16" fill="#FFFBEB"/>
-  <rect x="36" y="36" width="568" height="248" rx="14" fill="#FFFFFF" stroke="#FDE68A" stroke-width="2"/>
-  <rect x="64" y="68" width="90" height="90" rx="16" fill="#D97706"/>
-  <circle cx="109" cy="102" r="14" fill="#FFFFFF"/>
-  <path d="M85 136C85 123.8 95.8 118 109 118C122.2 118 133 123.8 133 136" fill="#FDE68A"/>
-  <rect x="178" y="74" width="250" height="22" rx="6" fill="#78350F"/>
-  <rect x="178" y="108" width="350" height="14" rx="5" fill="#64748B" fill-opacity="0.45"/>
-  <rect x="178" y="132" width="270" height="14" rx="5" fill="#64748B" fill-opacity="0.3"/>
-  <rect x="64" y="186" width="160" height="64" rx="10" fill="#FEF3C7"/>
-  <rect x="240" y="186" width="160" height="64" rx="10" fill="#FEF3C7"/>
-  <rect x="416" y="186" width="156" height="64" rx="10" fill="#FEF3C7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" fill="none">
+  <defs>
+    <linearGradient id="bg-alu" x1="0" y1="0" x2="1200" y2="700" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#000055"/>
+      <stop offset="0.55" stop-color="#19116E"/>
+      <stop offset="1" stop-color="#070721"/>
+    </linearGradient>
+    <radialGradient id="glow-alu" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(880 280) rotate(135) scale(470 360)">
+      <stop stop-color="#A78BFA" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#000055" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="700" fill="url(#bg-alu)"/>
+  <rect width="1200" height="700" fill="url(#glow-alu)"/>
+  <circle cx="800" cy="240" r="70" stroke="#DDD6FE" stroke-opacity="0.32" stroke-width="2"/>
+  <circle cx="960" cy="340" r="110" stroke="#DDD6FE" stroke-opacity="0.24" stroke-width="2"/>
+  <circle cx="720" cy="430" r="55" stroke="#DDD6FE" stroke-opacity="0.28" stroke-width="2"/>
+  <path d="M800 240L960 340L720 430L800 240Z" stroke="#E6E8FF" stroke-opacity="0.25" stroke-width="2"/>
+  <rect x="110" y="130" width="96" height="96" rx="24" fill="#E6E8FF" fill-opacity="0.12" stroke="#E6E8FF" stroke-opacity="0.25"/>
+  <circle cx="148" cy="168" r="10" stroke="#E6E8FF" stroke-width="3"/>
+  <circle cx="172" cy="172" r="8" stroke="#E6E8FF" stroke-opacity="0.75" stroke-width="2.5"/>
+  <path d="M130 198C130 189 138 184 148 184C158 184 166 189 166 198" stroke="#E6E8FF" stroke-width="3" stroke-linecap="round"/>
 </svg>

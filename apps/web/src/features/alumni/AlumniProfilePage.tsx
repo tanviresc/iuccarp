@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageHero } from '@/components/ui/PageHero';
 import { apiFetch, ApiError } from '@/lib/api';
 
 const FIELD_LABELS: Record<AlumniPrivacyField, string> = {
@@ -141,12 +142,12 @@ export function AlumniProfilePage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Alumni Profile & Privacy Controls</h1>
-        <p className="text-sm text-muted-foreground">
-          Control field-by-field visibility in the alumni directory. Personal phone and email remain hidden unless set to Public.
-        </p>
-      </div>
+      <PageHero
+        area="alumni"
+        eyebrow="ALUMNI PROFILE & PRIVACY"
+        title="Alumni Profile & Privacy Controls"
+        subtitle="Update your career journey, publish community advice posts, and control field-by-field directory visibility."
+      />
 
       {banner && (
         <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-300">

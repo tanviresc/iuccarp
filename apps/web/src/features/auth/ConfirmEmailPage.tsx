@@ -2,15 +2,13 @@ import type { UserStatus } from '@iuccarp/shared';
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
-import { PublicHeader } from '@/components/layout/PublicHeader';
+import { AuthSplitLayout } from '@/components/layout/AuthSplitLayout';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { apiFetch, ApiError } from '@/lib/api';
 
 export function ConfirmEmailPage() {
-  const { t } = useTranslation('auth');
   const { t: tErrors } = useTranslation('errors');
   const [params] = useSearchParams();
 
@@ -35,7 +33,7 @@ export function ConfirmEmailPage() {
       if (err instanceof ApiError) {
         setErrorMsg(tErrors(err.code, { defaultValue: err.message }));
       } else {
-        setErrorMsg(tErrors('INTERNAL_ERROR'));
+        setErrorMsg('Something went wrong. Please try again.');
       }
     } finally {
       setSubmitting(false);
@@ -57,78 +55,92 @@ export function ConfirmEmailPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <PublicHeader />
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-10">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('confirmTitle')}</CardTitle>
-            <CardDescription>{t('confirmSubtitle')}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {confirmedStatus ? (
-              <div className="space-y-4">
-                <div className="rounded-lg border border-primary/30 bg-primary/10 p-4 text-sm">
-                  {confirmedStatus === 'active'
-                    ? t('confirmSuccessActive')
-                    : t('confirmSuccessPending')}
-                </div>
-                <Button asChild className="w-full">
-                  <Link to="/login">{t('submit')}</Link>
-                </Button>
+    <AuthSplitLayout
+      headline="Verify your email to activate portal access."
+      subcopy="Students activate immediately upon confirmation; faculty, alumni, and employers enter the Admin approval queue."
+    >
+      <div className="space-y-6">
+        <div className="space-y-1.5">
+          <h1 className="text-3xl font-extrabold tracking-tight">Confirm email</h1>
+          <p className="text-sm text-muted-foreground">
+            Enter the 6-digit verification code issued for your account.
+          </p>
+        </div>
+
+        {confirmedStatus ? (
+          <div className="space-y-4">
+            <div className="rounded-xl border border-primary/30 bg-primary/10 p-4 text-sm">
+              {confirmedStatus === 'active'
+                ? 'Your email is verified and your account is active. You can sign in now.'
+                : 'Your email is verified. Your account is now awaiting Admin verification.'}
+            </div>
+            <Button asChild className="h-11 w-full rounded-xl font-semibold">
+              <Link to="/login">Go to Sign in</Link>
+            </Button>
+          </div>
+        ) : (
+          <form onSubmit={handleConfirm} className="space-y-4">
+            {errorMsg && (
+              <div
+                role="alert"
+                className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+              >
+                {errorMsg}
               </div>
-            ) : (
-              <form onSubmit={handleConfirm} className="space-y-4">
-                {errorMsg && (
-                  <div
-                    role="alert"
-                    className="rounded-lg border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
-                  >
-                    {errorMsg}
-                  </div>
-                )}
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="confirm-email">{t('emailLabel')}</Label>
-                  <Input
-                    id="confirm-email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="confirm-code">{t('codeLabel')}</Label>
-                  <Input
-                    id="confirm-code"
-                    required
-                    maxLength={6}
-                    placeholder="123456"
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                  />
-                </div>
-
-                <div className="flex gap-2">
-                  <Button type="submit" className="flex-1" disabled={submitting}>
-                    {t('confirmSubmit')}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={resending}
-                    onClick={() => void handleResend()}
-                  >
-                    {t('resendCode')}
-                  </Button>
-                </div>
-              </form>
             )}
-          </CardContent>
-        </Card>
-      </main>
-    </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="confirm-email">Email address</Label>
+              <Input
+                id="confirm-email"
+                type="email"
+                required
+                className="h-11 rounded-xl"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="confirm-code">6-digit code</Label>
+              <Input
+                id="confirm-code"
+                required
+                maxLength={6}
+                placeholder="123456"
+                className="h-11 rounded-xl"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+              />
+            </div>
+
+            <div className="flex gap-2.5">
+              <Button
+                type="submit"
+                className="h-11 flex-1 rounded-xl font-semibold"
+                disabled={submitting}
+              >
+                {submitting ? 'Verifying...' : 'Confirm email'}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={resending}
+                onClick={() => void handleResend()}
+                className="h-11 rounded-xl"
+              >
+                Resend
+              </Button>
+            </div>
+          </form>
+        )}
+
+        <div className="border-t pt-4 text-center text-xs text-muted-foreground">
+          <Link to="/login" className="hover:text-foreground hover:underline">
+            Return to Sign in
+          </Link>
+        </div>
+      </div>
+    </AuthSplitLayout>
   );
 }

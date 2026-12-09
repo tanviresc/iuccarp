@@ -559,6 +559,7 @@ export async function runSeed(): Promise<void> {
       duration: string | null;
       isPaid: boolean;
       eligibility: string;
+      screeningQuestions: Array<{ questionId: string; prompt: string; required: boolean }>;
       deadlineDays: number;
       recruitmentEmail: string | null;
       status: 'published' | 'pending_approval';
@@ -576,6 +577,18 @@ export async function runSeed(): Promise<void> {
         duration: '3 months',
         isPaid: true,
         eligibility: 'CSE/ICE undergraduates in 6th semester or above',
+        screeningQuestions: [
+          {
+            questionId: 'q_project',
+            prompt: 'Describe a React or TypeScript project you built and what you learned.',
+            required: true,
+          },
+          {
+            questionId: 'q_availability',
+            prompt: 'How many hours per week can you commit during the semester?',
+            required: false,
+          },
+        ],
         deadlineDays: 45,
         recruitmentEmail: 'hr@demotech.example.com',
         status: 'published',
@@ -593,6 +606,13 @@ export async function runSeed(): Promise<void> {
         duration: null,
         isPaid: true,
         eligibility: 'Final-year students or recent EWU CSE graduates',
+        screeningQuestions: [
+          {
+            questionId: 'q_backend',
+            prompt: 'Tell us about your experience designing REST APIs or SQL schemas.',
+            required: true,
+          },
+        ],
         deadlineDays: 60,
         recruitmentEmail: 'hr@demotech.example.com',
         status: 'published',
@@ -610,6 +630,13 @@ export async function runSeed(): Promise<void> {
         duration: '4 months',
         isPaid: true,
         eligibility: 'Strong SQL & Python fundamentals required',
+        screeningQuestions: [
+          {
+            questionId: 'q_analytics',
+            prompt: 'Describe a dataset or analytics problem you worked on with SQL or Python.',
+            required: true,
+          },
+        ],
         deadlineDays: 35,
         recruitmentEmail: 'private-hr@finbridge.example.com',
         status: 'published',
@@ -627,6 +654,7 @@ export async function runSeed(): Promise<void> {
         duration: '3 months',
         isPaid: false,
         eligibility: 'Open to all CSE students',
+        screeningQuestions: [],
         deadlineDays: 50,
         recruitmentEmail: 'hr@demotech.example.com',
         status: 'pending_approval',
@@ -651,6 +679,7 @@ export async function runSeed(): Promise<void> {
         duration: sp.duration,
         isPaid: sp.isPaid,
         eligibility: sp.eligibility,
+        screeningQuestionsJson: sp.screeningQuestions.length > 0 ? sp.screeningQuestions : null,
         deadlineAt,
         recruitmentEmail: sp.recruitmentEmail,
         status: sp.status,
@@ -679,6 +708,16 @@ export async function runSeed(): Promise<void> {
           postingId: firstPublishedPostingId,
           studentId: demoStudent.userId,
           status: 'interview',
+          applicantDescription:
+            'Final-year EWU CSE undergraduate focused on accessible React UI engineering and TypeScript monorepos.',
+          screeningAnswersJson: [
+            {
+              questionId: 'q_project',
+              prompt: 'Describe a React or TypeScript project you built and what you learned.',
+              answer:
+                'Built a role-aware campus portal using React 19, Vite, TanStack Query, and Zod shared schemas.',
+            },
+          ],
           appliedAt: now,
           updatedAt: now,
         });

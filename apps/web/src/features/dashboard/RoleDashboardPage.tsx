@@ -8,7 +8,6 @@ import { useAuth } from '@/features/auth/AuthContext';
 export function RoleDashboardPage() {
   const { data } = useAuth();
   const { t } = useTranslation('common');
-  const { t: tNav } = useTranslation('nav');
 
   if (!data) return null;
   const { user } = data;
@@ -49,7 +48,7 @@ export function RoleDashboardPage() {
                       {isImplementedInPhase0 ? 'Active' : 'Placeholder'}
                     </Badge>
                   </div>
-                  <CardTitle className="text-base">{tNav(item.labelKey)}</CardTitle>
+                  <CardTitle className="text-base">{item.label}</CardTitle>
                   <CardDescription>{t('comingInPhase')}</CardDescription>
                 </CardHeader>
               </Card>

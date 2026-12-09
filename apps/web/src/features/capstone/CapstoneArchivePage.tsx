@@ -1,7 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ArchivedProjectDto, CapstoneLookupsDto } from '@iuccarp/shared';
-import { ExternalLink, Plus, Search } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import {
+  ArrowRight,
+  BookOpen,
+  Compass,
+  ExternalLink,
+  FolderGit2,
+  Plus,
+  RotateCcw,
+} from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,15 +22,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { FilterToolbar } from '@/components/ui/FilterToolbar';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageHero } from '@/components/ui/PageHero';
+import { ArchiveCommentsPanel, StarButton } from '@/components/ui/StarCommentBar';
 import { useAuth } from '@/features/auth/AuthContext';
 import { apiFetch, ApiError } from '@/lib/api';
 
 export function CapstoneArchivePage() {
   const { data } = useAuth();
-  const queryClient = useQueryClient();
   const isAdmin = data?.user.role === 'admin';
+  const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [q, setQ] = useState('');
   const [domainId, setDomainId] = useState('');
@@ -30,13 +43,14 @@ export function CapstoneArchivePage() {
   const [year, setYear] = useState('');
   const [selected, setSelected] = useState<ArchivedProjectDto | null>(null);
 
-  // Admin archive modal state
-  const [showArchiveForm, setShowArchiveForm] = useState(false);
+  // Admin Create Archive modal state
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [abstractText, setAbstractText] = useState('');
-  const [formDomainId, setFormDomainId] = useState('1');
-  const [formSupervisorId, setFormSupervisorId] = useState('');
-  const [formYear, setFormYear] = useState('2026');
+  const [newSupervisorId, setNewSupervisorId] = useState('');
+  const [newDomainId, setNewDomainId] = useState('');
+  const [projectYear, setProjectYear] = useState(String(new Date().getFullYear()));
   const [tools, setTools] = useState('');
   const [results, setResults] = useState('');
   const [limitations, setLimitations] = useState('');
@@ -44,37 +58,67 @@ export function CapstoneArchivePage() {
   const [reportUrl, setReportUrl] = useState('');
   const [githubUrl, setGithubUrl] = useState('');
   const [selectedTechIds, setSelectedTechIds] = useState<number[]>([]);
-  const [formError, setFormError] = useState<string | null>(null);
 
   const lookupsQuery = useQuery({
     queryKey: ['capstone', 'lookups'],
     queryFn: () => apiFetch<CapstoneLookupsDto>('/api/v1/capstone/lookups'),
   });
 
+  const searchQueryParams = new URLSearchParams();
+  if (q.trim()) searchQueryParams.set('q', q.trim());
+  if (domainId) searchQueryParams.set('domainId', domainId);
+  if (technologyId) searchQueryParams.set('technologyId', technologyId);
+  if (supervisorId) searchQueryParams.set('supervisorId', supervisorId);
+  if (year) searchQueryParams.set('year', year);
+
   const archiveQuery = useQuery({
-    queryKey: ['capstone', 'archive', q, domainId, technologyId, supervisorId, year],
-    queryFn: () => {
-      const params = new URLSearchParams();
-      if (q.trim()) params.set('q', q.trim());
-      if (domainId) params.set('domainId', domainId);
-      if (technologyId) params.set('technologyId', technologyId);
-      if (supervisorId) params.set('supervisorId', supervisorId);
-      if (year.trim()) params.set('year', year.trim());
-      const qs = params.toString();
-      return apiFetch<{ items: ArchivedProjectDto[] }>(
-        `/api/v1/capstone/archive${qs ? `?${qs}` : ''}`
-      );
-    },
+    queryKey: ['capstone', 'archive', searchQueryParams.toString()],
+    queryFn: () =>
+      apiFetch<{ items: ArchivedProjectDto[] }>(
+        `/api/v1/capstone/archive${
+          searchQueryParams.toString() ? `?${searchQueryParams.toString()}` : ''
+        }`
+      ),
   });
 
-  const createArchiveMutation = useMutation({
-    mutationFn: (payload: Record<string, unknown>) =>
+  const items = archiveQuery.data?.items ?? [];
+
+  // Sync open project if navigated with ?open=:archiveId (e.g. from Feed comments link)
+  useEffect(() => {
+    const openId = Number(searchParams.get('open'));
+    if (!openId || !items.length) return;
+    const match = items.find((p) => p.archiveId === openId);
+    if (match) {
+      setSelected(match);
+    }
+  }, [items, searchParams]);
+
+  // Keep selected modal record fresh after star/comment updates
+  const activeSelected =
+    selected ? items.find((p) => p.archiveId === selected.archiveId) ?? selected : null;
+
+  const createMutation = useMutation({
+    mutationFn: () =>
       apiFetch<{ item: ArchivedProjectDto }>('/api/v1/capstone/archive', {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          title,
+          abstract: abstractText,
+          supervisorId: Number(newSupervisorId),
+          domainId: Number(newDomainId),
+          projectYear: Number(projectYear),
+          tools: tools || undefined,
+          results: results || undefined,
+          limitations,
+          futureWork,
+          reportUrl: reportUrl || '',
+          githubUrl: githubUrl || '',
+          technologyIds: selectedTechIds,
+        }),
       }),
     onSuccess: () => {
-      setShowArchiveForm(false);
+      setCreateOpen(false);
+      setCreateError(null);
       setTitle('');
       setAbstractText('');
       setTools('');
@@ -84,253 +128,417 @@ export function CapstoneArchivePage() {
       setReportUrl('');
       setGithubUrl('');
       setSelectedTechIds([]);
-      setFormError(null);
       void queryClient.invalidateQueries({ queryKey: ['capstone', 'archive'] });
+      void queryClient.invalidateQueries({ queryKey: ['feed'] });
     },
     onError: (err) => {
-      setFormError(err instanceof ApiError ? err.message : 'Failed to archive project');
+      setCreateError(err instanceof ApiError ? err.message : 'Unable to archive project');
     },
   });
 
-  const lookups = lookupsQuery.data;
-  const items = archiveQuery.data?.items ?? [];
+  const hasFilters = Boolean(q || domainId || technologyId || supervisorId || year);
+  const resetFilters = () => {
+    setQ('');
+    setDomainId('');
+    setTechnologyId('');
+    setSupervisorId('');
+    setYear('');
+  };
+
+  const toggleTech = (id: number) => {
+    setSelectedTechIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   const handleArchiveSubmit = (e: FormEvent) => {
     e.preventDefault();
-    setFormError(null);
-    const supId = formSupervisorId || String(lookups?.supervisors[0]?.userId ?? '');
-    createArchiveMutation.mutate({
-      title,
-      abstract: abstractText,
-      domainId: Number(formDomainId),
-      supervisorId: Number(supId),
-      projectYear: Number(formYear),
-      tools: tools.trim() || undefined,
-      results: results.trim() || undefined,
-      limitations,
-      futureWork,
-      reportUrl: reportUrl.trim() || undefined,
-      githubUrl: githubUrl.trim() || undefined,
-      technologyIds: selectedTechIds,
-    });
+    setCreateError(null);
+    createMutation.mutate();
   };
+
+  const totalStars = items.reduce((acc, p) => acc + (p.starCount ?? 0), 0);
+  const totalComments = items.reduce((acc, p) => acc + (p.commentCount ?? 0), 0);
+  const selectCls =
+    'h-10 rounded-full border border-input bg-card px-3.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring';
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Capstone Archive</h1>
-          <p className="text-sm text-muted-foreground">
-            Search completed EWU capstones by domain, technology, supervisor, or year.
-          </p>
-        </div>
+      <PageHero
+        area="capstone"
+        eyebrow="CAPSTONE REPOSITORY"
+        title="Capstone Archive"
+        subtitle="Browse completed East West University projects, inspect documented limitations and future work, star standout work, and join technical discussions."
+        stats={[
+          { label: 'Archived Projects', value: String(items.length) },
+          { label: 'Domains Covered', value: String(lookupsQuery.data?.domains.length ?? 0) },
+          { label: 'Community Stars', value: String(totalStars) },
+          { label: 'Discussion Comments', value: String(totalComments) },
+        ]}
+        actions={
+          isAdmin ? (
+            <Button
+              onClick={() => setCreateOpen(true)}
+              className="rounded-full bg-white text-[#000055] hover:bg-indigo-50"
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              Archive Completed Project
+            </Button>
+          ) : undefined
+        }
+      />
 
-        {isAdmin && (
-          <Button type="button" onClick={() => setShowArchiveForm(true)}>
-            <Plus className="h-4 w-4" />
-            Archive Completed Project
-          </Button>
-        )}
-      </div>
-
-      {/* Filters */}
-      <Card>
-        <CardContent className="grid gap-3 pt-5 sm:grid-cols-2 lg:grid-cols-5">
-          <div className="relative lg:col-span-2">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="Search title, abstract, tools..."
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              className="pl-9"
-            />
-          </div>
-
-          <select
-            aria-label="Filter by domain"
-            value={domainId}
-            onChange={(e) => setDomainId(e.target.value)}
-            className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
-          >
-            <option value="">All Domains</option>
-            {lookups?.domains.map((d) => (
-              <option key={d.domainId} value={d.domainId}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-
-          <select
-            aria-label="Filter by technology"
-            value={technologyId}
-            onChange={(e) => setTechnologyId(e.target.value)}
-            className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
-          >
-            <option value="">All Technologies</option>
-            {lookups?.technologies.map((t) => (
-              <option key={t.technologyId} value={t.technologyId}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-
-          <div className="flex gap-2">
+      <FilterToolbar
+        searchValue={q}
+        onSearchChange={setQ}
+        searchPlaceholder="Search by title, abstract, tools, or future work..."
+        filters={
+          <>
             <select
-              aria-label="Filter by supervisor"
+              aria-label="Domain"
+              value={domainId}
+              onChange={(e) => setDomainId(e.target.value)}
+              className={selectCls}
+            >
+              <option value="">All domains</option>
+              {(lookupsQuery.data?.domains ?? []).map((d) => (
+                <option key={d.domainId} value={d.domainId}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Technology"
+              value={technologyId}
+              onChange={(e) => setTechnologyId(e.target.value)}
+              className={selectCls}
+            >
+              <option value="">All technologies</option>
+              {(lookupsQuery.data?.technologies ?? []).map((t) => (
+                <option key={t.technologyId} value={t.technologyId}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Supervisor"
               value={supervisorId}
               onChange={(e) => setSupervisorId(e.target.value)}
-              className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+              className={selectCls}
             >
-              <option value="">All Supervisors</option>
-              {lookups?.supervisors.map((s) => (
+              <option value="">All supervisors</option>
+              {(lookupsQuery.data?.supervisors ?? []).map((s) => (
                 <option key={s.userId} value={s.userId}>
                   {s.fullName}
                 </option>
               ))}
             </select>
+
             <Input
               type="number"
-              placeholder="Year"
+              min={2015}
+              max={2040}
               value={year}
               onChange={(e) => setYear(e.target.value)}
-              className="w-24"
+              placeholder="Year"
+              aria-label="Project Year"
+              className="h-10 w-28 rounded-full bg-card px-4 text-sm"
             />
-          </div>
-        </CardContent>
-      </Card>
 
-      {/* Results */}
+            {hasFilters && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={resetFilters}
+                className="rounded-full"
+              >
+                <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+                Reset
+              </Button>
+            )}
+          </>
+        }
+      />
+
       {archiveQuery.isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading archived projects...</p>
+        <div className="space-y-4">
+          {[1, 2, 3].map((n) => (
+            <Card key={n} className="animate-pulse">
+              <CardContent className="h-44 p-6" />
+            </Card>
+          ))}
+        </div>
       ) : items.length === 0 ? (
         <Card>
-          <CardContent className="py-8 text-center text-sm text-muted-foreground">
-            No archived projects matched your filters.
+          <CardContent className="py-12 text-center">
+            <Compass className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
+            <h3 className="text-base font-semibold">No archived projects found</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Adjust your search keyword or clear filters to browse all completed projects.
+            </p>
+            {hasFilters && (
+              <Button variant="outline" size="sm" onClick={resetFilters} className="mt-4">
+                Clear Filters
+              </Button>
+            )}
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="space-y-5">
           {items.map((item) => (
-            <Card key={item.archiveId} className="flex flex-col justify-between">
-              <CardHeader>
-                <div className="mb-1 flex flex-wrap items-center gap-2">
-                  <Badge>{item.domainName}</Badge>
-                  <Badge variant="outline">{item.projectYear}</Badge>
-                  {item.technologies.map((t) => (
-                    <Badge key={t.technologyId} variant="secondary">
-                      {t.name}
-                    </Badge>
-                  ))}
+            <Card key={item.archiveId} className="transition-colors hover:border-primary/40">
+              <CardHeader className="space-y-2 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                  <span className="font-medium">
+                    {item.projectYear} · {item.domainName} · Supervised by {item.supervisorName}
+                  </span>
+                  {item.technologies.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {item.technologies.slice(0, 3).map((tech) => (
+                        <Badge
+                          key={tech.technologyId}
+                          variant="secondary"
+                          className="text-xs font-normal"
+                        >
+                          {tech.name}
+                        </Badge>
+                      ))}
+                      {item.technologies.length > 3 && (
+                        <span className="self-center text-xs text-muted-foreground">
+                          +{item.technologies.length - 3} more
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
-                <CardTitle className="text-base">{item.title}</CardTitle>
-                <CardDescription>Supervisor: {item.supervisorName}</CardDescription>
+
+                <CardTitle
+                  className="cursor-pointer text-xl transition-colors hover:text-primary"
+                  onClick={() => setSelected(item)}
+                >
+                  {item.title}
+                </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3 text-sm">
-                <p className="line-clamp-3 text-muted-foreground">{item.abstract}</p>
-                <Button type="button" size="sm" variant="outline" onClick={() => setSelected(item)}>
-                  View Full Record & Limitations
-                </Button>
+
+              <CardContent className="space-y-4">
+                <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                  {item.abstract}
+                </p>
+
+                <div className="grid gap-3 rounded-xl border border-border/70 bg-background/50 p-4 text-xs sm:grid-cols-2">
+                  <div>
+                    <span className="font-semibold text-foreground">Limitations: </span>
+                    <span className="line-clamp-2 text-muted-foreground">{item.limitations}</span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-foreground">Future Work: </span>
+                    <span className="line-clamp-2 text-muted-foreground">{item.futureWork}</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StarButton
+                      archiveId={item.archiveId}
+                      starCount={item.starCount ?? 0}
+                      starredByMe={Boolean(item.starredByMe)}
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="rounded-full font-semibold text-primary"
+                      onClick={() => setSelected(item)}
+                    >
+                      Read full record
+                      <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </div>
+
+                <ArchiveCommentsPanel
+                  archiveId={item.archiveId}
+                  commentCount={item.commentCount ?? 0}
+                />
               </CardContent>
             </Card>
           ))}
         </div>
       )}
 
-      {/* Project Detail Modal */}
-      <Dialog open={Boolean(selected)} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
-          {selected && (
+      {/* Full Record Detail Dialog */}
+      <Dialog
+        open={Boolean(activeSelected)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSelected(null);
+            if (searchParams.has('open')) {
+              const next = new URLSearchParams(searchParams);
+              next.delete('open');
+              setSearchParams(next, { replace: true });
+            }
+          }
+        }}
+      >
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+          {activeSelected && (
             <>
-              <DialogHeader>
-                <div className="flex flex-wrap gap-2 pb-1">
-                  <Badge>{selected.domainName}</Badge>
-                  <Badge variant="outline">{selected.projectYear}</Badge>
+              <DialogHeader className="space-y-2">
+                <div className="text-xs font-medium text-muted-foreground">
+                  {activeSelected.projectYear} · {activeSelected.domainName} · Supervisor:{' '}
+                  {activeSelected.supervisorName}
                 </div>
-                <DialogTitle>{selected.title}</DialogTitle>
-                <DialogDescription>Supervisor: {selected.supervisorName}</DialogDescription>
+                <DialogTitle className="text-2xl">{activeSelected.title}</DialogTitle>
+                <DialogDescription>
+                  Complete capstone archive record, research gaps, and community peer discussion.
+                </DialogDescription>
               </DialogHeader>
-              <div className="space-y-3 text-sm">
+
+              <div className="flex flex-wrap items-center gap-2 py-1">
+                <StarButton
+                  archiveId={activeSelected.archiveId}
+                  starCount={activeSelected.starCount ?? 0}
+                  starredByMe={Boolean(activeSelected.starredByMe)}
+                />
+                {activeSelected.reportUrl && (
+                  <a
+                    href={activeSelected.reportUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-medium hover:border-primary/40"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    Report
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+                {activeSelected.githubUrl && (
+                  <a
+                    href={activeSelected.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-medium hover:border-primary/40"
+                  >
+                    <FolderGit2 className="h-3.5 w-3.5" />
+                    Repository
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+              </div>
+
+              <div className="space-y-4 text-sm">
                 <div>
-                  <strong>Abstract:</strong>
-                  <p className="mt-1 text-muted-foreground">{selected.abstract}</p>
+                  <h4 className="font-semibold">Abstract</h4>
+                  <p className="mt-1 whitespace-pre-wrap leading-relaxed text-muted-foreground">
+                    {activeSelected.abstract}
+                  </p>
                 </div>
-                {selected.tools && (
+
+                {activeSelected.tools && (
                   <div>
-                    <strong>Tools & Stack:</strong>
-                    <p className="mt-1 text-muted-foreground">{selected.tools}</p>
+                    <h4 className="font-semibold">Tools &amp; Stack</h4>
+                    <p className="mt-1 text-muted-foreground">{activeSelected.tools}</p>
                   </div>
                 )}
-                {selected.results && (
+
+                {activeSelected.results && (
                   <div>
-                    <strong>Results:</strong>
-                    <p className="mt-1 text-muted-foreground">{selected.results}</p>
+                    <h4 className="font-semibold">Results</h4>
+                    <p className="mt-1 whitespace-pre-wrap text-muted-foreground">
+                      {activeSelected.results}
+                    </p>
                   </div>
                 )}
-                <div className="rounded-lg border bg-muted/40 p-3">
-                  <strong>Limitations:</strong>
-                  <p className="mt-1 text-muted-foreground">{selected.limitations}</p>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-4">
+                    <h4 className="text-xs font-semibold uppercase tracking-wide text-amber-400">
+                      Limitations
+                    </h4>
+                    <p className="mt-1.5 text-sm leading-relaxed">
+                      {activeSelected.limitations}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-primary/35 bg-primary/10 p-4">
+                    <h4 className="text-xs font-semibold uppercase tracking-wide text-primary">
+                      Future Work
+                    </h4>
+                    <p className="mt-1.5 text-sm leading-relaxed">
+                      {activeSelected.futureWork}
+                    </p>
+                  </div>
                 </div>
-                <div className="rounded-lg border bg-muted/40 p-3">
-                  <strong>Future Work:</strong>
-                  <p className="mt-1 text-muted-foreground">{selected.futureWork}</p>
-                </div>
-                <div className="flex flex-wrap gap-3 pt-1">
-                  {selected.reportUrl && (
-                    <a
-                      href={selected.reportUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-primary hover:underline"
-                    >
-                      Report <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  )}
-                  {selected.githubUrl && (
-                    <a
-                      href={selected.githubUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-primary hover:underline"
-                    >
-                      GitHub <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  )}
-                </div>
+
+                {activeSelected.technologies.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {activeSelected.technologies.map((tech) => (
+                      <Badge key={tech.technologyId} variant="secondary">
+                        {tech.name}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
+
+                <ArchiveCommentsPanel
+                  archiveId={activeSelected.archiveId}
+                  initialExpanded
+                  commentCount={activeSelected.commentCount ?? 0}
+                />
               </div>
             </>
           )}
         </DialogContent>
       </Dialog>
 
-      {/* Admin Archive Modal */}
-      <Dialog open={showArchiveForm} onOpenChange={setShowArchiveForm}>
-        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+      {/* Admin Archive Creation Dialog */}
+      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>Archive Completed Capstone Project</DialogTitle>
             <DialogDescription>
-              Limitations and Future Work are mandatory before archiving (DR-03 / FR-31).
+              Limitations and future work are mandatory so future cohorts can build cleanly on prior findings.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleArchiveSubmit} className="space-y-3">
-            {formError && (
-              <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-2.5 text-sm text-destructive">
-                {formError}
+            {createError && (
+              <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-2.5 text-xs text-destructive">
+                {createError}
               </div>
             )}
             <div className="space-y-1">
               <Label htmlFor="arch-title">Project Title</Label>
-              <Input id="arch-title" required value={title} onChange={(e) => setTitle(e.target.value)} />
+              <Input
+                id="arch-title"
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
             </div>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-3 gap-3">
+              <div className="space-y-1">
+                <Label htmlFor="arch-year">Year</Label>
+                <Input
+                  id="arch-year"
+                  type="number"
+                  required
+                  value={projectYear}
+                  onChange={(e) => setProjectYear(e.target.value)}
+                />
+              </div>
               <div className="space-y-1">
                 <Label htmlFor="arch-domain">Domain</Label>
                 <select
                   id="arch-domain"
-                  value={formDomainId}
-                  onChange={(e) => setFormDomainId(e.target.value)}
-                  className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                  required
+                  value={newDomainId}
+                  onChange={(e) => setNewDomainId(e.target.value)}
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-2 text-sm"
                 >
-                  {lookups?.domains.map((d) => (
+                  <option value="">Select</option>
+                  {(lookupsQuery.data?.domains ?? []).map((d) => (
                     <option key={d.domainId} value={d.domainId}>
                       {d.name}
                     </option>
@@ -341,87 +549,118 @@ export function CapstoneArchivePage() {
                 <Label htmlFor="arch-sup">Supervisor</Label>
                 <select
                   id="arch-sup"
-                  value={formSupervisorId || String(lookups?.supervisors[0]?.userId ?? '')}
-                  onChange={(e) => setFormSupervisorId(e.target.value)}
-                  className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                  required
+                  value={newSupervisorId}
+                  onChange={(e) => setNewSupervisorId(e.target.value)}
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-2 text-sm"
                 >
-                  {lookups?.supervisors.map((s) => (
+                  <option value="">Select</option>
+                  {(lookupsQuery.data?.supervisors ?? []).map((s) => (
                     <option key={s.userId} value={s.userId}>
                       {s.fullName}
                     </option>
                   ))}
                 </select>
               </div>
-              <div className="space-y-1">
-                <Label htmlFor="arch-year">Year</Label>
-                <Input
-                  id="arch-year"
-                  type="number"
-                  required
-                  value={formYear}
-                  onChange={(e) => setFormYear(e.target.value)}
-                />
-              </div>
             </div>
             <div className="space-y-1">
-              <Label htmlFor="arch-abs">Abstract</Label>
+              <Label htmlFor="arch-abstract">Abstract</Label>
               <textarea
-                id="arch-abs"
-                required
+                id="arch-abstract"
                 rows={3}
+                required
                 value={abstractText}
                 onChange={(e) => setAbstractText(e.target.value)}
-                className="w-full rounded-lg border border-input bg-background p-2.5 text-sm"
+                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               />
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1">
-                <Label htmlFor="arch-tools">Tools</Label>
-                <Input id="arch-tools" value={tools} onChange={(e) => setTools(e.target.value)} />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="arch-results">Results</Label>
-                <Input id="arch-results" value={results} onChange={(e) => setResults(e.target.value)} />
-              </div>
             </div>
             <div className="space-y-1">
               <Label htmlFor="arch-lim">Limitations (Required)</Label>
               <textarea
                 id="arch-lim"
-                required
                 rows={2}
+                required
                 value={limitations}
                 onChange={(e) => setLimitations(e.target.value)}
-                className="w-full rounded-lg border border-input bg-background p-2.5 text-sm"
+                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               />
             </div>
             <div className="space-y-1">
               <Label htmlFor="arch-fw">Future Work (Required)</Label>
               <textarea
                 id="arch-fw"
-                required
                 rows={2}
+                required
                 value={futureWork}
                 onChange={(e) => setFutureWork(e.target.value)}
-                className="w-full rounded-lg border border-input bg-background p-2.5 text-sm"
+                className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
               />
             </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label htmlFor="arch-tools">Tools</Label>
+                <Input
+                  id="arch-tools"
+                  value={tools}
+                  onChange={(e) => setTools(e.target.value)}
+                  placeholder="PyTorch, FastAPI..."
+                />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="arch-results">Results</Label>
+                <Input
+                  id="arch-results"
+                  value={results}
+                  onChange={(e) => setResults(e.target.value)}
+                  placeholder="92% accuracy..."
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
                 <Label htmlFor="arch-rep">Report URL</Label>
-                <Input id="arch-rep" type="url" value={reportUrl} onChange={(e) => setReportUrl(e.target.value)} />
+                <Input
+                  id="arch-rep"
+                  type="url"
+                  value={reportUrl}
+                  onChange={(e) => setReportUrl(e.target.value)}
+                />
               </div>
               <div className="space-y-1">
                 <Label htmlFor="arch-git">GitHub URL</Label>
-                <Input id="arch-git" type="url" value={githubUrl} onChange={(e) => setGithubUrl(e.target.value)} />
+                <Input
+                  id="arch-git"
+                  type="url"
+                  value={githubUrl}
+                  onChange={(e) => setGithubUrl(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <Label>Technologies</Label>
+              <div className="flex flex-wrap gap-1.5">
+                {(lookupsQuery.data?.technologies ?? []).map((t) => {
+                  const active = selectedTechIds.includes(t.technologyId);
+                  return (
+                    <Button
+                      key={t.technologyId}
+                      type="button"
+                      size="sm"
+                      variant={active ? 'default' : 'outline'}
+                      onClick={() => toggleTech(t.technologyId)}
+                    >
+                      {t.name}
+                    </Button>
+                  );
+                })}
               </div>
             </div>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setShowArchiveForm(false)}>
+              <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={createArchiveMutation.isPending}>
-                Archive Project
+              <Button type="submit" disabled={createMutation.isPending}>
+                {createMutation.isPending ? 'Archiving...' : 'Save Archive Record'}
               </Button>
             </DialogFooter>
           </form>

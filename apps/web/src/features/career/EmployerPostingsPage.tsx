@@ -8,9 +8,19 @@ import {
   type InterviewMode,
   type PostingDto,
   type PostingType,
+  type ScreeningQuestionDto,
   type WorkMode,
 } from '@iuccarp/shared';
-import { CalendarPlus, ExternalLink, FileText, Pencil, Plus, Users, XCircle } from 'lucide-react';
+import {
+  CalendarPlus,
+  ExternalLink,
+  FileText,
+  Pencil,
+  Plus,
+  Trash2,
+  Users,
+  XCircle,
+} from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
@@ -26,6 +36,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageHero } from '@/components/ui/PageHero';
 import { apiFetch, ApiError } from '@/lib/api';
 
 export function EmployerPostingsPage() {
@@ -48,6 +59,7 @@ export function EmployerPostingsPage() {
   const [deadlineAt, setDeadlineAt] = useState('');
   const [recruitmentEmail, setRecruitmentEmail] = useState('');
   const [selectedSkillIds, setSelectedSkillIds] = useState<number[]>([]);
+  const [screeningQuestions, setScreeningQuestions] = useState<ScreeningQuestionDto[]>([]);
   const [saveAsDraft, setSaveAsDraft] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -94,6 +106,13 @@ export function EmployerPostingsPage() {
         deadlineAt: new Date(deadlineAt).toISOString(),
         recruitmentEmail: recruitmentEmail.trim() || null,
         skillIds: selectedSkillIds,
+        screeningQuestions: screeningQuestions
+          .filter((q) => q.prompt.trim().length > 0)
+          .map((q) => ({
+            questionId: q.questionId,
+            prompt: q.prompt.trim(),
+            required: q.required,
+          })),
       };
       if (editingPosting) {
         return apiFetch<{ item: PostingDto }>(
@@ -217,6 +236,7 @@ export function EmployerPostingsPage() {
     setDeadlineAt(defaultDeadline);
     setRecruitmentEmail('');
     setSelectedSkillIds([]);
+    setScreeningQuestions([]);
     setSaveAsDraft(false);
     setFormError(null);
     setFormOpen(true);
@@ -236,6 +256,7 @@ export function EmployerPostingsPage() {
     setDeadlineAt(new Date(p.deadlineAt).toISOString().slice(0, 16));
     setRecruitmentEmail(p.recruitmentEmail ?? '');
     setSelectedSkillIds(p.skills.map((s) => s.skillId));
+    setScreeningQuestions(p.screeningQuestions ?? []);
     setSaveAsDraft(false);
     setFormError(null);
     setFormOpen(true);
@@ -245,6 +266,28 @@ export function EmployerPostingsPage() {
     setSelectedSkillIds((prev) =>
       prev.includes(skillId) ? prev.filter((id) => id !== skillId) : [...prev, skillId]
     );
+  };
+
+  const addScreeningQuestion = () => {
+    if (screeningQuestions.length >= 5) return;
+    setScreeningQuestions((prev) => [
+      ...prev,
+      {
+        questionId: `q-${Date.now()}-${prev.length + 1}`,
+        prompt: '',
+        required: true,
+      },
+    ]);
+  };
+
+  const updateScreeningQuestion = (index: number, patch: Partial<ScreeningQuestionDto>) => {
+    setScreeningQuestions((prev) =>
+      prev.map((q, i) => (i === index ? { ...q, ...patch } : q))
+    );
+  };
+
+  const removeScreeningQuestion = (index: number) => {
+    setScreeningQuestions((prev) => prev.filter((_, i) => i !== index));
   };
 
   const openInterviewDialog = (app: EmployerApplicantDto) => {
@@ -261,18 +304,33 @@ export function EmployerPostingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Manage Job & Internship Postings</h1>
-          <p className="text-sm text-muted-foreground">
-            Publish postings for Career Office approval, review applicants, inspect CVs, and schedule interviews.
-          </p>
-        </div>
-        <Button type="button" onClick={openNewPosting}>
-          <Plus className="mr-1.5 h-4 w-4" />
-          New Posting
-        </Button>
-      </div>
+      <PageHero
+        area="career"
+        eyebrow="RECRUITER WORKSPACE"
+        title="Manage Job & Internship Postings"
+        subtitle="Publish opportunities with custom screening questions, inspect applicant introductions and portfolios, and schedule interviews."
+        stats={[
+          { label: 'Total Postings', value: String(postings.length) },
+          {
+            label: 'Published Live',
+            value: String(postings.filter((p) => p.status === 'published').length),
+          },
+          {
+            label: 'Total Applicants',
+            value: String(postings.reduce((acc, p) => acc + (p.applicantCount ?? 0), 0)),
+          },
+        ]}
+        actions={
+          <Button
+            type="button"
+            onClick={openNewPosting}
+            className="rounded-full bg-white text-[#000055] hover:bg-indigo-50"
+          >
+            <Plus className="mr-1.5 h-4 w-4" />
+            New Posting
+          </Button>
+        }
+      />
 
       {banner && (
         <div
@@ -447,6 +505,27 @@ export function EmployerPostingsPage() {
                                 `${new Date(iv.scheduledAt).toLocaleString()} (${iv.mode})`
                             )
                             .join('; ')}
+                        </div>
+                      )}
+                      {app.applicantDescription && (
+                        <div className="mt-2 rounded-xl border border-border/70 bg-background/50 p-3 text-xs">
+                          <span className="font-semibold text-foreground">Applicant Note: </span>
+                          <p className="mt-1 whitespace-pre-wrap leading-relaxed text-muted-foreground">
+                            {app.applicantDescription}
+                          </p>
+                        </div>
+                      )}
+                      {app.screeningAnswers && app.screeningAnswers.length > 0 && (
+                        <div className="mt-2 space-y-1.5 rounded-xl border border-border/70 bg-background/40 p-3 text-xs">
+                          <p className="font-semibold text-foreground">Screening Answers</p>
+                          {app.screeningAnswers.map((ans) => (
+                            <div key={ans.questionId}>
+                              <span className="font-medium text-foreground">
+                                {ans.prompt ?? 'Question'}:{' '}
+                              </span>
+                              <span className="text-muted-foreground">{ans.answer}</span>
+                            </div>
+                          ))}
                         </div>
                       )}
                     </div>
@@ -645,6 +724,73 @@ export function EmployerPostingsPage() {
                   );
                 })}
               </div>
+            </div>
+
+            <div className="space-y-2 rounded-xl border border-border/80 bg-background/40 p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <Label>Applicant Screening Questions (up to 5)</Label>
+                  <p className="text-xs text-muted-foreground">
+                    Ask candidates role-specific questions when they apply.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={addScreeningQuestion}
+                  disabled={screeningQuestions.length >= 5}
+                >
+                  <Plus className="mr-1 h-3.5 w-3.5" />
+                  Add Question
+                </Button>
+              </div>
+
+              {screeningQuestions.length === 0 ? (
+                <p className="text-xs text-muted-foreground">
+                  No custom questions added yet. Applicants will still write an introduction note.
+                </p>
+              ) : (
+                <div className="space-y-2.5">
+                  {screeningQuestions.map((sq, idx) => (
+                    <div
+                      key={sq.questionId}
+                      className="flex flex-col gap-2 rounded-lg border border-border/70 bg-card p-2.5"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Input
+                          value={sq.prompt}
+                          onChange={(e) =>
+                            updateScreeningQuestion(idx, { prompt: e.target.value })
+                          }
+                          placeholder={`Question ${idx + 1} (e.g. Share a backend API you built)`}
+                          required
+                        />
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => removeScreeningQuestion(idx)}
+                          aria-label="Remove screening question"
+                          className="text-destructive hover:text-destructive"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                      <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <input
+                          type="checkbox"
+                          checked={sq.required}
+                          onChange={(e) =>
+                            updateScreeningQuestion(idx, { required: e.target.checked })
+                          }
+                        />
+                        Required before submitting application
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
             {!editingPosting && (
               <label className="flex items-center gap-2 text-sm">

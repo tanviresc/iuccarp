@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { PageHero } from '@/components/ui/PageHero';
 import { apiFetch } from '@/lib/api';
 
 export function MaintenancePage() {
@@ -35,12 +36,15 @@ export function MaintenancePage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Maintenance Console</h1>
-        <p className="text-sm text-muted-foreground">
-          System configuration & error logs (restricted to Maintenance role).
-        </p>
-      </div>
+      <PageHero
+        eyebrow="SYSTEM OPERATIONS"
+        title="Maintenance Console"
+        subtitle="System configuration parameters and diagnostic error logs restricted to the Maintenance role."
+        stats={[
+          { label: 'Config Keys', value: String(configQuery.data?.items.length ?? 0) },
+          { label: 'Error Logs', value: String(errorQuery.data?.total ?? 0) },
+        ]}
+      />
 
       <Card>
         <CardHeader>

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageHero } from '@/components/ui/PageHero';
 import { useAuth } from '@/features/auth/AuthContext';
 import { apiFetch, ApiError } from '@/lib/api';
 
@@ -66,12 +67,33 @@ export function CapstoneTopicsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Faculty Capstone Topics</h1>
-        <p className="text-sm text-muted-foreground">
-          Browse available supervision topics and live remaining slots.
-        </p>
-      </div>
+      <PageHero
+        area="capstone"
+        eyebrow="CAPSTONE TOPICS"
+        title="Faculty Capstone Topics"
+        subtitle="Browse faculty-proposed capstone topics, required skillsets, and live remaining supervision slots."
+        stats={[
+          {
+            label: 'Available Topics',
+            value: String(topicsQuery.data?.items.length ?? 0),
+          },
+          {
+            label: 'Open Topics',
+            value: String(
+              (topicsQuery.data?.items ?? []).filter((t) => t.status === 'open').length
+            ),
+          },
+          {
+            label: 'Open Slots',
+            value: String(
+              (topicsQuery.data?.items ?? []).reduce(
+                (acc, t) => acc + (t.status === 'open' ? t.remainingSlots : 0),
+                0
+              )
+            ),
+          },
+        ]}
+      />
 
       {isFaculty && (
         <Card>
@@ -132,7 +154,7 @@ export function CapstoneTopicsPage() {
         </Card>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="space-y-4">
         {(topicsQuery.data?.items ?? []).map((topic) => {
           const isOwner = data?.user.userId === topic.facultyId;
           return (

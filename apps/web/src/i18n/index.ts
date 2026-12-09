@@ -38,6 +38,7 @@ void i18n
         errors: bnErrors,
       },
     },
+    lng: 'en',
     fallbackLng: 'en',
     supportedLngs: ['en', 'bn'],
     defaultNS: 'common',

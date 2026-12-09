@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { SupportedLanguage, UserProfileDto } from '@iuccarp/shared';
+import type { UserProfileDto } from '@iuccarp/shared';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
@@ -7,13 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageHero } from '@/components/ui/PageHero';
 import { useAuth } from '@/features/auth/AuthContext';
 import { apiFetch, ApiError } from '@/lib/api';
 
 export function ProfilePage() {
   const { t: tCommon } = useTranslation('common');
   const { t: tErrors } = useTranslation('errors');
-  const { changeLanguage } = useAuth();
   const queryClient = useQueryClient();
 
   const profileQuery = useQuery({
@@ -26,7 +26,6 @@ export function ProfilePage() {
   const [fullName, setFullName] = useState('');
   const [personalEmail, setPersonalEmail] = useState('');
   const [mobile, setMobile] = useState('');
-  const [preferredLanguage, setPreferredLanguage] = useState<SupportedLanguage>('en');
   const [designation, setDesignation] = useState('');
   const [organizationName, setOrganizationName] = useState('');
   const [industry, setIndustry] = useState('');
@@ -58,7 +57,6 @@ export function ProfilePage() {
     setFullName(profile.fullName);
     setPersonalEmail(profile.personalEmail ?? '');
     setMobile(profile.mobile ?? '');
-    setPreferredLanguage(profile.preferredLanguage);
     setTransitionEmail(profile.personalEmail ?? '');
     if (profile.facultyProfile) {
       setDesignation(profile.facultyProfile.designation);
@@ -89,7 +87,6 @@ export function ProfilePage() {
     onSuccess: (res) => {
       queryClient.setQueryData(['accounts', 'profile'], res);
       void queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
-      void changeLanguage(res.profile.preferredLanguage);
       setProfileNotice('Profile saved.');
       setProfileError(null);
     },
@@ -110,7 +107,7 @@ export function ProfilePage() {
       fullName,
       personalEmail: personalEmail.trim() || null,
       mobile: mobile.trim() || null,
-      preferredLanguage,
+      preferredLanguage: 'en',
     };
     if (profile.role === 'faculty') payload.designation = designation;
     if (profile.role === 'employer') {
@@ -182,13 +179,15 @@ export function ProfilePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{tCommon('profile')}</h1>
-          <p className="text-sm text-muted-foreground">{profile.email}</p>
-        </div>
-        <Badge>{profile.role}</Badge>
-      </div>
+      <PageHero
+        eyebrow={`ACCOUNT SETTINGS · ${profile.role.toUpperCase()}`}
+        title={profile.fullName}
+        subtitle={`${profile.email} · Manage contact details, security credentials, and role transitions.`}
+        stats={[
+          { label: 'Account Role', value: profile.role },
+          { label: 'Language', value: 'English' },
+        ]}
+      />
 
       {profile.role === 'student' && !profile.personalEmail && (
         <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
@@ -231,18 +230,6 @@ export function ProfilePage() {
               <div className="space-y-1.5">
                 <Label htmlFor="p-mobile">Mobile number</Label>
                 <Input id="p-mobile" value={mobile} onChange={(e) => setMobile(e.target.value)} />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="p-lang">Preferred language</Label>
-                <select
-                  id="p-lang"
-                  value={preferredLanguage}
-                  onChange={(e) => setPreferredLanguage(e.target.value as SupportedLanguage)}
-                  className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
-                >
-                  <option value="en">English</option>
-                  <option value="bn">বাংলা (Bangla)</option>
-                </select>
               </div>
             </div>
 

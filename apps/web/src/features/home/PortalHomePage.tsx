@@ -1,382 +1,410 @@
 import { useQuery } from '@tanstack/react-query';
-import type {
-  ErrorLogDto,
-  NotificationDto,
-  UserProfileDto,
-  VerificationRequestItemDto,
+import {
+  FEED_CATEGORIES,
+  type FeedCategory,
+  type FeedItemDto,
+  type FeedResponseDto,
+  type UserRole,
 } from '@iuccarp/shared';
 import {
   ArrowRight,
-  Bell,
-  CheckCircle2,
-  ExternalLink,
-  ImageIcon,
-  ShieldCheck,
+  CalendarClock,
+  Compass,
+  FolderArchive,
+  MessageSquare,
+  Search,
   Sparkles,
-  UserCog,
+  X,
 } from 'lucide-react';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { PageHero } from '@/components/ui/PageHero';
+import { StarButton } from '@/components/ui/StarCommentBar';
 import { useAuth } from '@/features/auth/AuthContext';
 import { apiFetch } from '@/lib/api';
-import { HOME_IMAGES } from './homeImages';
+import { cn } from '@/lib/utils';
 
-function HomeImage({
-  src,
-  alt,
-  className = '',
-}: {
-  src: string;
-  alt: string;
-  className?: string;
-}) {
-  const [failed, setFailed] = useState(false);
+const CATEGORY_LABELS: Record<FeedCategory, string> = {
+  all: 'All Updates',
+  capstone: 'Capstone',
+  career: 'Careers & Internships',
+  alumni: 'Alumni & Mentors',
+  research: 'Research Labs',
+  admin: 'Operations',
+};
 
-  if (failed) {
-    return (
-      <div
-        className={`flex items-center justify-center rounded-xl border bg-muted/50 text-muted-foreground ${className}`}
-      >
-        <ImageIcon className="h-8 w-8 opacity-60" />
-      </div>
-    );
-  }
+const ROLE_CATEGORIES: Record<UserRole, FeedCategory[]> = {
+  student: ['all', 'capstone', 'career', 'alumni', 'research'],
+  faculty: ['all', 'capstone', 'research', 'career'],
+  alumni: ['all', 'alumni', 'career'],
+  employer: ['all', 'career'],
+  admin: [...FEED_CATEGORIES],
+  maintenance: ['all', 'admin'],
+};
 
-  return (
-    <img
-      src={src}
-      alt={alt}
-      onError={() => setFailed(true)}
-      className={`rounded-xl border object-cover ${className}`}
-      loading="lazy"
-    />
-  );
+const ROLE_QUICK_ACTIONS: Record<UserRole, Array<{ label: string; to: string }>> = {
+  student: [
+    { label: 'Browse Job Board', to: '/app/career/jobs' },
+    { label: 'Check Originality & Archive', to: '/app/capstone/archive' },
+    { label: 'Find an Alumni Mentor', to: '/app/alumni/mentorship' },
+  ],
+  faculty: [
+    { label: 'Review Proposals & Supervision', to: '/app/capstone/supervision' },
+    { label: 'Post Research Openings', to: '/app/research/openings' },
+    { label: 'Explore Capstone Archive', to: '/app/capstone/archive' },
+  ],
+  alumni: [
+    { label: 'Review Mentorship Requests', to: '/app/alumni/mentorship' },
+    { label: 'Host Meetup or Talk', to: '/app/alumni/meetups' },
+    { label: 'Edit Alumni Profile', to: '/app/alumni/profile' },
+  ],
+  employer: [
+    { label: 'Manage Postings & Applicants', to: '/app/career/employer' },
+    { label: 'Update Organization Profile', to: '/app/profile' },
+  ],
+  admin: [
+    { label: 'Open Approval Queue', to: '/app/admin/approvals' },
+    { label: 'View Platform Analytics', to: '/app/admin/analytics' },
+    { label: 'Manage Capstone Archive', to: '/app/capstone/archive' },
+  ],
+  maintenance: [
+    { label: 'System Health & Lookups', to: '/app/maintenance' },
+    { label: 'Inspect Audit Logs', to: '/app/admin/audit-logs' },
+  ],
+};
+
+function getHeroAreaForRole(role: UserRole) {
+  if (role === 'employer') return 'career' as const;
+  if (role === 'alumni') return 'alumni' as const;
+  if (role === 'faculty') return 'research' as const;
+  return 'capstone' as const;
 }
 
 export function PortalHomePage() {
   const { data } = useAuth();
-  const { t } = useTranslation('portalHome');
-  const { t: tCommon } = useTranslation('common');
-
   const user = data?.user;
+  const role: UserRole = user?.role ?? 'student';
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialQuery = searchParams.get('q') ?? '';
+  const [searchDraft, setSearchDraft] = useState(initialQuery);
+  const [category, setCategory] = useState<FeedCategory>('all');
 
-  const profileQuery = useQuery({
-    queryKey: ['accounts', 'profile'],
-    queryFn: () => apiFetch<{ profile: UserProfileDto }>('/api/v1/accounts/profile'),
+  const activeQuery = searchParams.get('q') ?? '';
+
+  const feedQuery = useQuery({
+    queryKey: ['feed', category, activeQuery],
+    queryFn: () => {
+      const qs = new URLSearchParams();
+      if (category !== 'all') qs.set('category', category);
+      if (activeQuery.trim()) qs.set('q', activeQuery.trim());
+      return apiFetch<FeedResponseDto>(`/api/v1/feed?${qs.toString()}`);
+    },
     enabled: Boolean(user),
   });
 
-  const notifQuery = useQuery({
-    queryKey: ['notifications'],
-    queryFn: () => apiFetch<{ items: NotificationDto[] }>('/api/v1/notifications'),
-    enabled: user?.status === 'active',
-  });
+  const allowedCategories = ROLE_CATEGORIES[role] ?? ['all'];
+  const quickActions = ROLE_QUICK_ACTIONS[role] ?? [];
+  const items = feedQuery.data?.items ?? [];
+  const deadlines = feedQuery.data?.deadlines ?? [];
 
-  const adminQueueQuery = useQuery({
-    queryKey: ['admin', 'verification-requests', 'pending'],
-    queryFn: () =>
-      apiFetch<{ items: VerificationRequestItemDto[] }>(
-        '/api/v1/admin/verification-requests?status=pending'
-      ),
-    enabled: user?.role === 'admin' && user?.status === 'active',
-  });
+  const heroStats = useMemo(() => {
+    const raw = feedQuery.data?.quickStats ?? [];
+    return raw.slice(0, 4).map((s) => ({
+      label: s.label,
+      value: s.value,
+      to: s.to,
+    }));
+  }, [feedQuery.data?.quickStats]);
 
-  const maintErrorQuery = useQuery({
-    queryKey: ['maintenance', 'errors', 'preview'],
-    queryFn: () =>
-      apiFetch<{ items: ErrorLogDto[]; total: number }>('/api/v1/maintenance/error-logs?limit=3'),
-    enabled: user?.role === 'maintenance' && user?.status === 'active',
-  });
+  const applySearch = (next: string) => {
+    setSearchDraft(next);
+    const params = new URLSearchParams(searchParams);
+    if (next.trim()) {
+      params.set('q', next.trim());
+    } else {
+      params.delete('q');
+    }
+    setSearchParams(params, { replace: true });
+  };
 
   if (!user) return null;
 
-  const roleKey =
-    user.role === 'faculty' && user.isResearcher ? 'researcher' : user.role;
-  const roleLabel = tCommon(`roles.${roleKey}`);
-  const profile = profileQuery.data?.profile;
-  const notifications = notifQuery.data?.items ?? [];
-  const unreadCount = notifications.filter((n) => !n.readAt).length;
-  const pendingQueueCount = adminQueueQuery.data?.items.length ?? 0;
-  const errorTotal = maintErrorQuery.data?.total ?? 0;
-
-  const highlights = t('highlights', { returnObjects: true }) as string[];
-  const guideItems = t(`roleGuides.${roleKey}`, { returnObjects: true }) as string[];
-  const areaPreviews = t('areaPreviews', { returnObjects: true }) as Array<{
-    key: 'capstone' | 'career' | 'alumni' | 'research';
-    title: string;
-    summary: string;
-    items: string[];
-  }>;
-
-  const departmentOrOrg =
-    profile?.studentProfile?.departmentName ??
-    profile?.facultyProfile?.departmentName ??
-    profile?.employerProfile?.organizationName ??
-    profile?.alumniProfile?.organization ??
-    null;
-
   return (
-    <div className="space-y-6">
-      {/* Visual 2-Column Hero */}
-      <section className="relative overflow-hidden rounded-2xl border bg-gradient-to-br from-primary/10 via-card to-accent/30 p-6 shadow-sm sm:p-8">
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
-          <div className="space-y-4 lg:col-span-7">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge>{roleLabel}</Badge>
-              <Badge variant="outline" className="gap-1">
-                <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-                {t('verifiedBadge')}
-              </Badge>
-              {user.universityId && (
-                <Badge variant="secondary">
-                  {t('universityIdLabel')}: {user.universityId}
-                </Badge>
-              )}
-            </div>
-
-            <h1 className="text-2xl font-bold tracking-tight sm:text-4xl">
-              {t('welcome', { name: user.fullName })}
-            </h1>
-            <p className="text-sm text-muted-foreground sm:text-base">
-              {t(`roleSubtitles.${roleKey}`)}
-            </p>
-
-            <div className="flex flex-wrap gap-2.5 pt-1">
-              {user.role === 'admin' && (
-                <Button asChild>
-                  <Link to="/app/admin/queue">
-                    {t('quickActions.openQueue')}
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-              )}
-              {user.role === 'maintenance' && (
-                <Button asChild>
-                  <Link to="/app/maintenance">
-                    {t('quickActions.openMaintenance')}
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-              )}
-              {(user.role === 'admin' || user.role === 'maintenance') && (
-                <Button asChild variant="outline">
-                  <Link to="/app/audit-logs">{t('quickActions.openAuditLogs')}</Link>
-                </Button>
-              )}
-              <Button
-                asChild
-                variant={user.role === 'admin' || user.role === 'maintenance' ? 'outline' : 'default'}
-              >
-                <Link to="/app/profile">
-                  <UserCog className="h-4 w-4" />
-                  {t('quickActions.editProfile')}
-                </Link>
-              </Button>
-              <Button asChild variant="ghost">
-                <Link to="/">
-                  {t('quickActions.publicOverview')}
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </Link>
-              </Button>
-            </div>
-          </div>
-
-          <div className="space-y-2 lg:col-span-5">
-            <HomeImage
-              src={HOME_IMAGES.hero}
-              alt={t('heroImageAlt')}
-              className="h-52 w-full shadow-md sm:h-60"
-            />
-            <p className="text-center text-xs text-muted-foreground">
-              {t('heroImageCaption')}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Live Overview Row */}
-      <section className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader className="flex flex-row items-start justify-between gap-3">
-            <div>
-              <CardTitle className="text-base">{t('snapshotTitle')}</CardTitle>
-              <CardDescription>{t('snapshotDesc')}</CardDescription>
-            </div>
-            <Button asChild variant="outline" size="sm">
-              <Link to="/app/profile">{t('quickActions.editProfile')}</Link>
+    <div className="space-y-8">
+      <PageHero
+        area={getHeroAreaForRole(role)}
+        eyebrow={`${role.toUpperCase()} FEED · EAST WEST UNIVERSITY`}
+        title={feedQuery.data?.greeting ?? `Welcome back, ${user.fullName}`}
+        subtitle={
+          feedQuery.data?.statusLine ??
+          'Track live activity across capstone supervision, internships, alumni mentorship, and research labs.'
+        }
+        stats={heroStats}
+        actions={quickActions.slice(0, 2).map((act, idx) => (
+          <Link key={act.to} to={act.to}>
+            <Button
+              variant={idx === 0 ? 'default' : 'outline'}
+              className={
+                idx === 0
+                  ? 'rounded-full bg-white text-[#000055] hover:bg-indigo-50'
+                  : 'rounded-full border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white'
+              }
+            >
+              {act.label}
+              <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
-          </CardHeader>
-          <CardContent className="space-y-2.5 text-sm">
-            <div className="flex items-center justify-between rounded-lg border bg-muted/30 px-3 py-2">
-              <span className="text-muted-foreground">Email</span>
-              <span className="font-medium truncate max-w-[240px]">{user.email}</span>
-            </div>
-            {departmentOrOrg && (
-              <div className="flex items-center justify-between rounded-lg border bg-muted/30 px-3 py-2">
-                <span className="text-muted-foreground">
-                  {user.role === 'employer' || user.role === 'alumni'
-                    ? t('organizationLabel')
-                    : t('departmentLabel')}
-                </span>
-                <span className="font-medium truncate max-w-[240px]">{departmentOrOrg}</span>
+          </Link>
+        ))}
+      />
+
+      <div className="grid gap-8 lg:grid-cols-12">
+        <div className="space-y-5 lg:col-span-8">
+          <div className="space-y-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-xl font-bold tracking-tight">System Activity Feed</h2>
+                <p className="text-sm text-muted-foreground">
+                  Tailored updates and next actions from the IUCCARP modules relevant to you.
+                </p>
               </div>
-            )}
-            {profile?.facultyProfile?.designation && (
-              <div className="flex items-center justify-between rounded-lg border bg-muted/30 px-3 py-2">
-                <span className="text-muted-foreground">{t('designationLabel')}</span>
-                <span className="font-medium">{profile.facultyProfile.designation}</span>
-              </div>
-            )}
-            <div className="flex items-center justify-between rounded-lg border bg-muted/30 px-3 py-2">
-              <span className="text-muted-foreground">{t('personalEmailLabel')}</span>
-              <span className="font-medium">
-                {profile?.personalEmail ?? t('notAddedYet')}
-              </span>
-            </div>
-            {user.role === 'student' && profile && !profile.personalEmail && (
-              <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs">
-                {t('studentPersonalEmailTip')}
-              </p>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-start justify-between gap-3">
-            <div>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Bell className="h-4 w-4 text-primary" />
-                {t('activityTitle')}
-              </CardTitle>
-              <CardDescription>{t('activityDesc')}</CardDescription>
-            </div>
-            <Badge variant={unreadCount > 0 ? 'default' : 'secondary'}>
-              {t('unreadNotifications', { count: unreadCount })}
-            </Badge>
-          </CardHeader>
-          <CardContent className="space-y-2.5 text-sm">
-            {user.role === 'admin' && (
-              <Link
-                to="/app/admin/queue"
-                className="flex items-center justify-between rounded-lg border border-primary/30 bg-primary/5 px-3 py-2.5 transition-colors hover:bg-primary/10"
-              >
-                <span className="font-medium">
-                  {t('pendingQueueCount', { count: pendingQueueCount })}
-                </span>
-                <ArrowRight className="h-4 w-4 text-primary" />
-              </Link>
-            )}
-
-            {user.role === 'maintenance' && (
-              <Link
-                to="/app/maintenance"
-                className="flex items-center justify-between rounded-lg border bg-muted/40 px-3 py-2.5 transition-colors hover:bg-accent"
-              >
-                <span className="font-medium">
-                  {t('errorLogCount', { count: errorTotal })}
-                </span>
-                <ArrowRight className="h-4 w-4 text-primary" />
-              </Link>
-            )}
-
-            {notifications.length === 0 ? (
-              <p className="rounded-lg border bg-muted/20 px-3 py-3 text-xs text-muted-foreground">
-                {t('noRecentNotifications')}
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {notifications.slice(0, 3).map((n) => (
-                  <div key={n.notificationId} className="rounded-lg border bg-muted/20 px-3 py-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold">{n.title}</span>
-                      {!n.readAt && <Badge variant="secondary">New</Badge>}
-                    </div>
-                    <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{n.body}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </section>
-
-      {/* Portal Highlights — Dummy Showcase Previews for all 4 Areas */}
-      <section className="space-y-3">
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">{t('portalHighlightsTitle')}</h2>
-          <p className="text-sm text-muted-foreground">{t('portalHighlightsSubtitle')}</p>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-2">
-          {areaPreviews.map((area) => (
-            <Card key={area.key} className="overflow-hidden">
-              <div className="p-4 pb-0">
-                <HomeImage
-                  src={HOME_IMAGES[area.key]}
-                  alt={area.title}
-                  className="h-40 w-full"
+              <div className="relative w-full sm:w-64">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  type="search"
+                  value={searchDraft}
+                  onChange={(e) => applySearch(e.target.value)}
+                  placeholder="Filter feed updates..."
+                  className="h-10 rounded-full bg-card pl-10 pr-8 text-sm"
                 />
+                {searchDraft && (
+                  <button
+                    type="button"
+                    onClick={() => applySearch('')}
+                    aria-label="Clear feed search"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-base">{area.title}</CardTitle>
-                  <Badge variant="outline">{t('previewBadge')}</Badge>
-                </div>
-                <CardDescription>{area.summary}</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-1.5 text-xs text-muted-foreground">
-                {area.items.map((item) => (
-                  <div key={item} className="flex items-start gap-2">
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-                    <span>{item}</span>
-                  </div>
-                ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {allowedCategories.map((cat) => {
+                const active = category === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setCategory(cat)}
+                    className={cn(
+                      'rounded-full border px-4 py-1.5 text-xs font-medium transition-colors',
+                      active
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground'
+                    )}
+                  >
+                    {CATEGORY_LABELS[cat]}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {feedQuery.isLoading ? (
+            <div className="space-y-4">
+              {[1, 2, 3].map((n) => (
+                <Card key={n} className="animate-pulse">
+                  <CardContent className="h-32 p-6" />
+                </Card>
+              ))}
+            </div>
+          ) : feedQuery.isError ? (
+            <Card>
+              <CardContent className="p-8 text-center text-sm text-destructive">
+                Unable to load your activity feed right now. Refresh or use the navigation menu on the left.
               </CardContent>
             </Card>
-          ))}
+          ) : items.length === 0 ? (
+            <Card>
+              <CardContent className="p-10 text-center">
+                <Compass className="mx-auto mb-3 h-8 w-8 text-muted-foreground" />
+                <h3 className="text-base font-semibold">No updates match this filter</h3>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Try clearing your search or switching back to All Updates.
+                </p>
+                <div className="mt-4 flex justify-center gap-2">
+                  {category !== 'all' && (
+                    <Button variant="outline" size="sm" onClick={() => setCategory('all')}>
+                      Show All Updates
+                    </Button>
+                  )}
+                  {activeQuery && (
+                    <Button variant="outline" size="sm" onClick={() => applySearch('')}>
+                      Clear Search
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="space-y-4">
+              {items.map((item) => (
+                <FeedItemCard key={item.id} item={item} />
+              ))}
+            </div>
+          )}
         </div>
-      </section>
 
-      {/* Role Guide & Portal Safeguards */}
-      <section className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Sparkles className="h-4 w-4 text-primary" />
-              {t('guideTitle')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm text-muted-foreground">
-            {guideItems.map((line) => (
-              <div key={line} className="flex items-start gap-2">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                <span>{line}</span>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+        <aside className="space-y-5 lg:col-span-4">
+          <div className="lg:sticky lg:top-20 space-y-5">
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center gap-2 text-sm font-semibold">
+                  <CalendarClock className="h-4 w-4 text-primary" />
+                  <span>Upcoming Deadlines</span>
+                </div>
+                {deadlines.length === 0 ? (
+                  <p className="mt-3 text-sm text-muted-foreground">
+                    No immediate deadlines on your calendar right now.
+                  </p>
+                ) : (
+                  <div className="mt-4 space-y-3">
+                    {deadlines.map((dl) => (
+                      <Link
+                        key={dl.id}
+                        to={dl.to}
+                        className="block rounded-xl border border-border/80 bg-background/50 p-3.5 transition-colors hover:border-primary/40 hover:bg-accent/50"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                          <span className="capitalize">{dl.category}</span>
+                          <span>{new Date(dl.dueAt).toLocaleDateString()}</span>
+                        </div>
+                        <p className="mt-1 text-sm font-medium leading-snug text-foreground">
+                          {dl.title}
+                        </p>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <ShieldCheck className="h-4 w-4 text-primary" />
-              {t('highlightsTitle')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm text-muted-foreground">
-            {highlights.map((line) => (
-              <div key={line} className="flex items-start gap-2">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                <span>{line}</span>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-      </section>
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center gap-2 text-sm font-semibold">
+                  <Sparkles className="h-4 w-4 text-primary" />
+                  <span>Quick Actions</span>
+                </div>
+                <div className="mt-4 space-y-2">
+                  {quickActions.map((act) => (
+                    <Link
+                      key={act.to}
+                      to={act.to}
+                      className="flex items-center justify-between rounded-xl border border-border/70 px-3.5 py-2.5 text-sm font-medium transition-colors hover:border-primary/40 hover:bg-accent/50"
+                    >
+                      <span>{act.label}</span>
+                      <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                    </Link>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center gap-2 text-sm font-semibold">
+                  <FolderArchive className="h-4 w-4 text-primary" />
+                  <span>Explore Areas</span>
+                </div>
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  Review guides and workflows across all four IUCCARP domains.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {(['capstone', 'career', 'alumni', 'research'] as const).map((area) => (
+                    <Link
+                      key={area}
+                      to={`/areas/${area}`}
+                      className="rounded-full border border-border px-3 py-1 text-xs font-medium capitalize text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                    >
+                      {area}
+                    </Link>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </aside>
+      </div>
     </div>
+  );
+}
+
+function FeedItemCard({ item }: { item: FeedItemDto }) {
+  const metaLine = item.metadata.filter(Boolean).join(' · ');
+
+  return (
+    <Card className="transition-colors hover:border-primary/40">
+      <CardContent className="space-y-3 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <Badge variant="outline" className="capitalize">
+              {item.category}
+            </Badge>
+            {item.badge && <Badge variant="secondary">{item.badge}</Badge>}
+            <span>{new Date(item.createdAt).toLocaleDateString()}</span>
+          </div>
+          <span className="text-xs font-medium text-muted-foreground">{item.subtitle}</span>
+        </div>
+
+        <div>
+          <Link
+            to={item.actionTo}
+            className="text-lg font-semibold tracking-tight text-foreground transition-colors hover:text-primary"
+          >
+            {item.title}
+          </Link>
+          <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+            {item.summary}
+          </p>
+        </div>
+
+        {metaLine && (
+          <p className="text-xs text-muted-foreground">{metaLine}</p>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {item.archiveId !== undefined && (
+              <>
+                <StarButton
+                  archiveId={item.archiveId}
+                  starCount={item.starCount ?? 0}
+                  starredByMe={Boolean(item.starredByMe)}
+                />
+                <Link
+                  to={`/app/capstone/archive?open=${item.archiveId}`}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
+                >
+                  <MessageSquare className="h-3.5 w-3.5" />
+                  <span>Comments · {item.commentCount ?? 0}</span>
+                </Link>
+              </>
+            )}
+          </div>
+
+          <Link to={item.actionTo}>
+            <Button size="sm" variant="ghost" className="rounded-full font-semibold text-primary">
+              {item.actionLabel}
+              <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+            </Button>
+          </Link>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

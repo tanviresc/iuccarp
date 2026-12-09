@@ -2,6 +2,8 @@ import { Router } from 'express';
 import multer from 'multer';
 import {
   ERROR_CODES,
+  archiveCommentCreateSchema,
+  archiveCommentUpdateSchema,
   archiveProjectSchema,
   createFeedbackSchema,
   createIdeaAdviceSchema,
@@ -83,6 +85,7 @@ export function createCapstoneRouter(deps: {
         supervisorId,
         year,
         q,
+        viewerUserId: req.auth!.user.userId,
       });
       res.status(200).json({ items });
     } catch (err) {
@@ -93,8 +96,97 @@ export function createCapstoneRouter(deps: {
   router.get('/archive/:archiveId', ...canBrowseCapstone, async (req, res, next) => {
     try {
       const archiveId = parsePositiveInt(req.params.archiveId, 'archiveId');
-      const item = await capstoneService.getArchiveById(archiveId);
+      const item = await capstoneService.getArchiveById(archiveId, req.auth!.user.userId);
       res.status(200).json({ item });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/archive/:archiveId/star', ...canBrowseCapstone, async (req, res, next) => {
+    try {
+      const archiveId = parsePositiveInt(req.params.archiveId, 'archiveId');
+      const result = await capstoneService.starArchive(archiveId, req.auth!.user);
+      res.status(200).json(result);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.delete('/archive/:archiveId/star', ...canBrowseCapstone, async (req, res, next) => {
+    try {
+      const archiveId = parsePositiveInt(req.params.archiveId, 'archiveId');
+      const result = await capstoneService.unstarArchive(archiveId, req.auth!.user);
+      res.status(200).json(result);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.get('/archive/:archiveId/comments', ...canBrowseCapstone, async (req, res, next) => {
+    try {
+      const archiveId = parsePositiveInt(req.params.archiveId, 'archiveId');
+      const items = await capstoneService.listArchiveComments(archiveId);
+      res.status(200).json({ items });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/archive/:archiveId/comments', ...canBrowseCapstone, async (req, res, next) => {
+    try {
+      const archiveId = parsePositiveInt(req.params.archiveId, 'archiveId');
+      const parsed = archiveCommentCreateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        throw new AppError(
+          400,
+          ERROR_CODES.VALIDATION_ERROR,
+          parsed.error.issues[0]?.message ?? 'Invalid comment payload'
+        );
+      }
+      const item = await capstoneService.createArchiveComment(
+        archiveId,
+        parsed.data.body,
+        req.auth!.user,
+        { ipAddress: req.ip ?? null, requestId: req.requestId ?? null }
+      );
+      res.status(201).json({ item });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.patch('/archive/comments/:commentId', ...canBrowseCapstone, async (req, res, next) => {
+    try {
+      const commentId = parsePositiveInt(req.params.commentId, 'commentId');
+      const parsed = archiveCommentUpdateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        throw new AppError(
+          400,
+          ERROR_CODES.VALIDATION_ERROR,
+          parsed.error.issues[0]?.message ?? 'Invalid comment update payload'
+        );
+      }
+      const item = await capstoneService.updateArchiveComment(
+        commentId,
+        parsed.data.body,
+        req.auth!.user,
+        { ipAddress: req.ip ?? null, requestId: req.requestId ?? null }
+      );
+      res.status(200).json({ item });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.delete('/archive/comments/:commentId', ...canBrowseCapstone, async (req, res, next) => {
+    try {
+      const commentId = parsePositiveInt(req.params.commentId, 'commentId');
+      await capstoneService.deleteArchiveComment(commentId, req.auth!.user, {
+        ipAddress: req.ip ?? null,
+        requestId: req.requestId ?? null,
+      });
+      res.status(200).json({ ok: true });
     } catch (err) {
       next(err);
     }

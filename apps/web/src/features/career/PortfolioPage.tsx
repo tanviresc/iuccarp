@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageHero } from '@/components/ui/PageHero';
 import { apiFetch, ApiError, apiUploadFetch } from '@/lib/api';
 
 const VISIBILITY_LABELS: Record<PortfolioVisibility, { title: string; desc: string }> = {
@@ -228,19 +229,21 @@ export function PortfolioPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Digital Portfolio & CV Builder</h1>
-          <p className="text-sm text-muted-foreground">
-            Manage your projects, internships, certifications, skills, CV PDF, and employer visibility.
-          </p>
-        </div>
-        {portfolio && (
-          <Badge variant="outline">
-            Visibility: {portfolio.visibility.replace('_', ' ')}
-          </Badge>
-        )}
-      </div>
+      <PageHero
+        area="career"
+        eyebrow="CAREER PORTFOLIO BUILDER"
+        title="Digital Portfolio & CV Builder"
+        subtitle="Manage your projects, internships, certifications, skills, PDF CV, and recruiter visibility settings."
+        stats={[
+          {
+            label: 'Visibility',
+            value: portfolio ? portfolio.visibility.replace('_', ' ') : 'Loading...',
+          },
+          { label: 'Skills Listed', value: String(portfolio?.skills.length ?? 0) },
+          { label: 'Entries', value: String(portfolio?.items.length ?? 0) },
+          { label: 'CV PDF', value: portfolio?.hasCv ? 'Uploaded' : 'Not yet' },
+        ]}
+      />
 
       {statusMessage && (
         <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-300">
@@ -414,7 +417,7 @@ export function PortfolioPage() {
               No entries yet. Click "Add Entry" to showcase your projects or certifications.
             </p>
           ) : (
-            <div className="grid gap-3 md:grid-cols-2">
+            <div className="space-y-3">
               {portfolio?.items.map((item) => (
                 <div key={item.itemId} className="rounded-lg border p-4">
                   <div className="flex items-start justify-between gap-2">

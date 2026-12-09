@@ -42,6 +42,7 @@ import {
   createResearchRouter,
   type ResearchService,
 } from '../modules/research-manager/index.js';
+import { createFeedRouter, type FeedService } from '../modules/feed/index.js';
 import {
   createNotificationRouter,
   type NotificationService,
@@ -58,6 +59,7 @@ export interface AppDependencies {
   careerService: CareerService;
   alumniService: AlumniService;
   researchService: ResearchService;
+  feedService?: FeedService;
   auditLogger: AuditLogger;
   errorLogger: ErrorLogger;
   configService: SystemConfigService;
@@ -78,6 +80,7 @@ export function createApp(deps: AppDependencies): Express {
     careerService,
     alumniService,
     researchService,
+    feedService,
     auditLogger,
     errorLogger,
     configService,
@@ -164,6 +167,9 @@ export function createApp(deps: AppDependencies): Express {
   app.use('/api/v1/career', createCareerRouter({ careerService, rbac }));
   app.use('/api/v1/alumni', createAlumniRouter({ alumniService, rbac }));
   app.use('/api/v1/research', createResearchRouter({ researchService, rbac }));
+  if (feedService) {
+    app.use('/api/v1/feed', createFeedRouter({ feedService, rbac }));
+  }
 
   app.use(
     '/api/v1/auth',

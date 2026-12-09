@@ -85,6 +85,26 @@ export type CreatePortfolioItemInput = z.infer<typeof createPortfolioItemSchema>
 export const updatePortfolioItemSchema = createPortfolioItemSchema.partial();
 export type UpdatePortfolioItemInput = z.infer<typeof updatePortfolioItemSchema>;
 
+export const screeningQuestionSchema = z.object({
+  questionId: z.string().trim().min(1).max(64),
+  prompt: z.string().trim().min(3, 'Question prompt must be at least 3 characters').max(500),
+  required: z.boolean().default(true),
+});
+export type ScreeningQuestionDto = z.infer<typeof screeningQuestionSchema>;
+
+export const screeningAnswerSchema = z.object({
+  questionId: z.string().trim().min(1).max(64),
+  prompt: z.string().trim().max(500).optional(),
+  answer: z.string().trim().max(3000),
+});
+export type ScreeningAnswerDto = z.infer<typeof screeningAnswerSchema>;
+
+export const applyToPostingSchema = z.object({
+  applicantDescription: z.string().trim().max(4000).optional().default(''),
+  screeningAnswers: z.array(screeningAnswerSchema).max(10).optional().default([]),
+});
+export type ApplyToPostingInput = z.infer<typeof applyToPostingSchema>;
+
 export const createPostingSchema = z.object({
   title: z.string().trim().min(4).max(200),
   postingType: z.enum(POSTING_TYPE_ENUM),
@@ -95,6 +115,7 @@ export const createPostingSchema = z.object({
   duration: z.string().trim().max(50).nullable().optional(),
   isPaid: z.boolean().default(true),
   eligibility: z.string().trim().max(2000).nullable().optional(),
+  screeningQuestions: z.array(screeningQuestionSchema).max(5).optional().default([]),
   deadlineAt: z.string().trim().refine((v) => !Number.isNaN(Date.parse(v)), 'Invalid deadline'),
   recruitmentEmail: z
     .string()
@@ -197,6 +218,7 @@ export interface PostingDto {
   duration: string | null;
   isPaid: boolean;
   eligibility: string | null;
+  screeningQuestions?: ScreeningQuestionDto[];
   deadlineAt: string;
   allowsDirectOutreach: boolean;
   directContactEmail: string | null;
@@ -229,6 +251,8 @@ export interface StudentApplicationDto {
   location: string | null;
   deadlineAt: string;
   status: ApplicationStatus;
+  applicantDescription?: string | null;
+  screeningAnswers?: ScreeningAnswerDto[];
   appliedAt: string;
   updatedAt: string;
   interviews: InterviewDto[];
@@ -244,6 +268,8 @@ export interface EmployerApplicantDto {
   hasCv: boolean;
   skills: SkillDto[];
   status: ApplicationStatus;
+  applicantDescription?: string | null;
+  screeningAnswers?: ScreeningAnswerDto[];
   appliedAt: string;
   updatedAt: string;
   interviews: InterviewDto[];

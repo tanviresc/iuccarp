@@ -1,12 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema, type LoginInput } from '@iuccarp/shared';
+import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { PublicHeader } from '@/components/layout/PublicHeader';
+import { AuthSplitLayout } from '@/components/layout/AuthSplitLayout';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ApiError } from '@/lib/api';
@@ -24,11 +24,11 @@ const DEMO_ACCOUNTS = [
 ];
 
 export function LoginPage() {
-  const { t } = useTranslation('auth');
   const { t: tErrors } = useTranslation('errors');
   const { login } = useAuth();
   const navigate = useNavigate();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [showDemo, setShowDemo] = useState(false);
 
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
@@ -48,7 +48,7 @@ export function LoginPage() {
       if (err instanceof ApiError) {
         setServerError(tErrors(err.code, { defaultValue: err.message }));
       } else {
-        setServerError(tErrors('INTERNAL_ERROR'));
+        setServerError('Something went wrong on the server. Please try again.');
       }
     }
   };
@@ -59,99 +59,122 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <PublicHeader />
-      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center gap-6 px-4 py-10 sm:px-6 lg:flex-row lg:items-start">
-        <Card className="w-full lg:max-w-md">
-          <CardHeader>
-            <CardTitle>{t('title')}</CardTitle>
-            <CardDescription>{t('subtitle')}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
-              {serverError && (
-                <div
-                  role="alert"
-                  className="rounded-lg border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
-                >
-                  {serverError}
-                </div>
-              )}
+    <AuthSplitLayout
+      headline="Welcome back to your EWU campus workspace."
+      subcopy="Pick up right where you left off—check capstone updates, answer recruiter screening prompts, or connect with alumni mentors."
+    >
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <h1 className="text-3xl font-extrabold tracking-tight">Sign in</h1>
+          <p className="text-sm text-muted-foreground">
+            Access your role-tailored IUCCARP feed with your verified university or partner email.
+          </p>
+        </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="email">{t('emailLabel')}</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder={t('emailPlaceholder')}
-                  {...form.register('email')}
-                />
-                {form.formState.errors.email && (
-                  <p className="text-xs text-destructive">{form.formState.errors.email.message}</p>
-                )}
-              </div>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+          {serverError && (
+            <div
+              role="alert"
+              className="rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+            >
+              {serverError}
+            </div>
+          )}
 
-              <div className="space-y-1.5">
-                <Label htmlFor="password">{t('passwordLabel')}</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  autoComplete="current-password"
-                  placeholder={t('passwordPlaceholder')}
-                  {...form.register('password')}
-                />
-                {form.formState.errors.password && (
-                  <p className="text-xs text-destructive">
-                    {form.formState.errors.password.message}
-                  </p>
-                )}
-              </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="email">Email address</Label>
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              placeholder="2024-3-60-001@std.ewubd.edu"
+              className="h-11 rounded-xl"
+              {...form.register('email')}
+            />
+            {form.formState.errors.email && (
+              <p className="text-xs text-destructive">{form.formState.errors.email.message}</p>
+            )}
+          </div>
 
-              <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting ? t('submitting') : t('submit')}
-              </Button>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                <Link to="/forgot-password" className="hover:text-foreground">
-                  {t('forgotPassword')}
-                </Link>
-                <Link to="/signup" className="hover:text-foreground">
-                  {t('needAccount')}
-                </Link>
-              </div>
-              <div className="flex items-center justify-between text-xs text-muted-foreground">
-                <Link to="/confirm-email" className="hover:text-foreground">
-                  {t('confirmEmailLink')}
-                </Link>
-                <Link to="/" className="hover:text-foreground">
-                  {t('backHome')}
-                </Link>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-
-        <Card className="w-full lg:flex-1">
-          <CardHeader>
-            <CardTitle className="text-base">{t('demoTitle')}</CardTitle>
-            <CardDescription>{t('demoHint')}</CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-2 sm:grid-cols-2">
-            {DEMO_ACCOUNTS.map((acc) => (
-              <button
-                key={acc.email}
-                type="button"
-                onClick={() => fillDemo(acc.email)}
-                className="flex flex-col items-start rounded-lg border bg-muted/30 p-2.5 text-left transition-colors hover:bg-accent"
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="password">Password</Label>
+              <Link
+                to="/forgot-password"
+                className="text-xs font-medium text-muted-foreground hover:text-foreground"
               >
-                <span className="text-xs font-semibold text-foreground">{acc.role}</span>
-                <span className="w-full truncate text-xs text-muted-foreground">{acc.email}</span>
-              </button>
-            ))}
-          </CardContent>
-        </Card>
-      </main>
-    </div>
+                Forgot password?
+              </Link>
+            </div>
+            <Input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              className="h-11 rounded-xl"
+              {...form.register('password')}
+            />
+            {form.formState.errors.password && (
+              <p className="text-xs text-destructive">{form.formState.errors.password.message}</p>
+            )}
+          </div>
+
+          <Button
+            type="submit"
+            size="lg"
+            className="h-11 w-full rounded-xl font-semibold"
+            disabled={form.formState.isSubmitting}
+          >
+            {form.formState.isSubmitting ? 'Signing in...' : 'Sign in'}
+          </Button>
+        </form>
+
+        <div className="space-y-3 border-t pt-5 text-sm">
+          <p className="text-center text-muted-foreground">
+            New to EWU IUCCARP?{' '}
+            <Link to="/signup" className="font-semibold text-foreground hover:underline">
+              Create an account
+            </Link>
+          </p>
+          <p className="text-center text-xs text-muted-foreground">
+            Have a verification code?{' '}
+            <Link to="/confirm-email" className="font-medium hover:text-foreground hover:underline">
+              Confirm email
+            </Link>
+          </p>
+        </div>
+
+        {/* Clean collapsible Demo Accounts helper */}
+        <div className="rounded-2xl border bg-card">
+          <button
+            type="button"
+            onClick={() => setShowDemo((v) => !v)}
+            className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-semibold text-muted-foreground hover:text-foreground"
+          >
+            <span>Quick Demo Accounts (Password: DemoPassword123!)</span>
+            <ChevronDown
+              className={`h-4 w-4 transition-transform ${showDemo ? 'rotate-180' : ''}`}
+            />
+          </button>
+          {showDemo && (
+            <div className="grid gap-2 border-t p-3 sm:grid-cols-2">
+              {DEMO_ACCOUNTS.map((acc) => (
+                <button
+                  key={acc.email}
+                  type="button"
+                  onClick={() => fillDemo(acc.email)}
+                  className="flex flex-col items-start rounded-xl border bg-background/70 px-3 py-2 text-left transition-colors hover:bg-accent"
+                >
+                  <span className="text-xs font-semibold text-foreground">{acc.role}</span>
+                  <span className="w-full truncate text-[11px] text-muted-foreground">
+                    {acc.email}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </AuthSplitLayout>
   );
 }

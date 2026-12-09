@@ -384,6 +384,34 @@ export const archiveTechnology = mysqlTable(
   (t) => [primaryKey({ columns: [t.archiveId, t.technologyId] })]
 );
 
+export const capstoneArchiveStar = mysqlTable(
+  'capstone_archive_star',
+  {
+    archiveId: int('archive_id')
+      .notNull()
+      .references(() => archivedProject.archiveId, { onDelete: 'cascade' }),
+    userId: int('user_id')
+      .notNull()
+      .references(() => user.userId, { onDelete: 'cascade' }),
+    createdAt: datetime('created_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.archiveId, t.userId] })]
+);
+
+export const capstoneArchiveComment = mysqlTable('capstone_archive_comment', {
+  commentId: int('comment_id').autoincrement().primaryKey().notNull(),
+  archiveId: int('archive_id')
+    .notNull()
+    .references(() => archivedProject.archiveId, { onDelete: 'cascade' }),
+  userId: int('user_id')
+    .notNull()
+    .references(() => user.userId, { onDelete: 'cascade' }),
+  body: text('body').notNull(),
+  createdAt: datetime('created_at').notNull(),
+  updatedAt: datetime('updated_at').notNull(),
+  deletedAt: datetime('deleted_at'),
+});
+
 export const portfolio = mysqlTable('portfolio', {
   portfolioId: int('portfolio_id').autoincrement().primaryKey().notNull(),
   studentId: int('student_id')
@@ -446,6 +474,7 @@ export const posting = mysqlTable('posting', {
   duration: varchar('duration', { length: 50 }),
   isPaid: boolean('is_paid').notNull().default(true),
   eligibility: text('eligibility'),
+  screeningQuestionsJson: json('screening_questions_json'),
   deadlineAt: datetime('deadline_at').notNull(),
   recruitmentEmail: varchar('recruitment_email', { length: 255 }),
   status: mysqlEnum('status', ['draft', 'pending_approval', 'published', 'rejected', 'closed'])
@@ -482,6 +511,8 @@ export const application = mysqlTable(
     status: mysqlEnum('status', ['applied', 'shortlisted', 'interview', 'offered', 'rejected'])
       .notNull()
       .default('applied'),
+    applicantDescription: text('applicant_description'),
+    screeningAnswersJson: json('screening_answers_json'),
     appliedAt: datetime('applied_at').notNull(),
     updatedAt: datetime('updated_at').notNull(),
   },

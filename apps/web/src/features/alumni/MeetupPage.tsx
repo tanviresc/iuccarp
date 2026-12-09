@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageHero } from '@/components/ui/PageHero';
 import { useAuth } from '@/features/auth/AuthContext';
 import { apiFetch, ApiError } from '@/lib/api';
 
@@ -184,21 +185,25 @@ export function MeetupPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Annual Student-Alumni Meetup</h1>
-          <p className="text-sm text-muted-foreground">
-            RSVP for campus meetups, browse alumni startups/showcases, and book 1-on-1 sessions protected against double-booking.
-          </p>
-        </div>
-
-        {role === 'admin' && (
-          <Button type="button" onClick={() => setMeetupOpen(true)}>
-            <Plus className="mr-1.5 h-4 w-4" />
-            Configure Meetup
-          </Button>
-        )}
-      </div>
+      <PageHero
+        area="alumni"
+        eyebrow="CAMPUS MEETUPS & SHOWCASES"
+        title="Annual Student-Alumni Meetup"
+        subtitle="RSVP for campus meetups, browse alumni startups and showcases, and reserve 1-on-1 mentoring sessions."
+        stats={[{ label: 'Scheduled Meetups', value: String(meetups.length) }]}
+        actions={
+          role === 'admin' ? (
+            <Button
+              type="button"
+              onClick={() => setMeetupOpen(true)}
+              className="rounded-full bg-white text-[#000055] hover:bg-indigo-50"
+            >
+              <Plus className="mr-1.5 h-4 w-4" />
+              Configure Meetup
+            </Button>
+          ) : undefined
+        }
+      />
 
       {banner && (
         <div

@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageHero } from '@/components/ui/PageHero';
 import { useAuth } from '@/features/auth/AuthContext';
 import { apiFetch, ApiError } from '@/lib/api';
 
@@ -222,34 +223,44 @@ export function ResearchPiPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Principal Investigator Research Workspace</h1>
-          <p className="text-sm text-muted-foreground">
-            Manage domain proficiency tags, research projects, RA openings, team role assignments, and continuation requests.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {(['openings', 'projects', 'expertise', 'continuations'] as const).map((t) => (
-            <Button
-              key={t}
-              type="button"
-              size="sm"
-              variant={tab === t ? 'default' : 'outline'}
-              onClick={() => setTab(t)}
-            >
-              {t === 'openings'
-                ? 'RA Openings & Applicants'
-                : t === 'projects'
-                  ? 'My Projects'
-                  : t === 'expertise'
-                    ? 'Expertise Tags'
-                    : `Continuation Requests (${continuations.filter((c) => c.status === 'pending').length})`}
-            </Button>
-          ))}
-        </div>
-      </div>
+      <PageHero
+        area="research"
+        eyebrow="PRINCIPAL INVESTIGATOR CONSOLE"
+        title="Principal Investigator Research Workspace"
+        subtitle="Manage research domain tags, active and completed projects, RA openings, team roles, and student continuation requests."
+        stats={[
+          { label: 'Projects', value: String(projects.length) },
+          { label: 'RA Openings', value: String(openings.length) },
+          {
+            label: 'Pending Continuations',
+            value: String(continuations.filter((c) => c.status === 'pending').length),
+          },
+        ]}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            {(['openings', 'projects', 'expertise', 'continuations'] as const).map((t) => (
+              <Button
+                key={t}
+                type="button"
+                onClick={() => setTab(t)}
+                className={
+                  tab === t
+                    ? 'rounded-full bg-white text-[#000055] hover:bg-indigo-50'
+                    : 'rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white'
+                }
+              >
+                {t === 'openings'
+                  ? 'RA Openings & Applicants'
+                  : t === 'projects'
+                    ? 'My Projects'
+                    : t === 'expertise'
+                      ? 'Expertise Tags'
+                      : `Continuation Requests (${continuations.filter((c) => c.status === 'pending').length})`}
+              </Button>
+            ))}
+          </div>
+        }
+      />
 
       {banner && (
         <div

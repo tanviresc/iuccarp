@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PageHero } from '@/components/ui/PageHero';
 import { apiFetch, ApiError } from '@/lib/api';
 
 export function ApprovalQueuePage() {
@@ -108,34 +109,42 @@ export function ApprovalQueuePage() {
   const postingItems = postingsQueueQuery.data?.items ?? [];
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Career Office Approval Queue</h1>
-          <p className="text-sm text-muted-foreground">
-            Review Faculty, Employer, Alumni verifications and Employer job/internship postings.
-          </p>
-        </div>
-
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant={activeTab === 'accounts' ? 'default' : 'outline'}
-            onClick={() => setActiveTab('accounts')}
-          >
-            Account Verifications
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant={activeTab === 'postings' ? 'default' : 'outline'}
-            onClick={() => setActiveTab('postings')}
-          >
-            Job & Internship Postings
-          </Button>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHero
+        eyebrow="CAREER OFFICE GOVERNANCE"
+        title="Career Office Approval Queue"
+        subtitle="Verify Faculty, Employer, and Alumni registrations and approve new job & internship postings."
+        stats={[
+          { label: 'Account Queue', value: String(items.length) },
+          { label: 'Posting Queue', value: String(postingItems.length) },
+        ]}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              onClick={() => setActiveTab('accounts')}
+              className={
+                activeTab === 'accounts'
+                  ? 'rounded-full bg-white text-[#000055] hover:bg-indigo-50'
+                  : 'rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white'
+              }
+            >
+              Account Verifications
+            </Button>
+            <Button
+              type="button"
+              onClick={() => setActiveTab('postings')}
+              className={
+                activeTab === 'postings'
+                  ? 'rounded-full bg-white text-[#000055] hover:bg-indigo-50'
+                  : 'rounded-full border border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white'
+              }
+            >
+              Job &amp; Internship Postings
+            </Button>
+          </div>
+        }
+      />
 
       {activeTab === 'accounts' && (
         <div className="flex flex-wrap gap-2">
